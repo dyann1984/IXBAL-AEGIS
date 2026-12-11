@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-11T20:16:45.560Z",
+  "at": "2026-12-11T21:32:01.213Z",
   "aggregate": {
     "all": {
       "docs": 36,
@@ -17,8 +17,8 @@
       "locationAccuracy": 0.8360655737704918,
       "citationStatusAccuracy": 0,
       "citationKeys": 20,
-      "medianMs": 2,
-      "maxMs": 60,
+      "medianMs": 3,
+      "maxMs": 88,
       "fellBackToDeterministic": 36
     },
     "dev": {
@@ -37,8 +37,8 @@
       "locationAccuracy": 0.8333333333333334,
       "citationStatusAccuracy": 0,
       "citationKeys": 12,
-      "medianMs": 2,
-      "maxMs": 60,
+      "medianMs": 3,
+      "maxMs": 88,
       "fellBackToDeterministic": 18
     },
     "eval": {
@@ -58,7 +58,7 @@
       "citationStatusAccuracy": 0,
       "citationKeys": 8,
       "medianMs": 3,
-      "maxMs": 7,
+      "maxMs": 17,
       "fellBackToDeterministic": 18
     }
   },
@@ -81,7 +81,7 @@
       "locationTotal": 5,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 60,
+      "ms": 88,
       "mode": "deterministic"
     },
     {
@@ -102,7 +102,7 @@
       "locationTotal": 5,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 7,
+      "ms": 17,
       "mode": "deterministic"
     },
     {
@@ -123,7 +123,7 @@
       "locationTotal": 4,
       "citationExpected": 2,
       "citationStatusOk": 0,
-      "ms": 4,
+      "ms": 10,
       "mode": "deterministic"
     },
     {
@@ -144,7 +144,7 @@
       "locationTotal": 4,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 3,
+      "ms": 2,
       "mode": "deterministic"
     },
     {
@@ -163,7 +163,7 @@
       "locationTotal": 5,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 4,
+      "ms": 3,
       "mode": "deterministic"
     },
     {
@@ -182,7 +182,7 @@
       "locationTotal": 4,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 2,
+      "ms": 3,
       "mode": "deterministic"
     },
     {
@@ -201,7 +201,7 @@
       "locationTotal": 5,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 4,
+      "ms": 6,
       "mode": "deterministic"
     },
     {
@@ -241,7 +241,7 @@
       "locationTotal": 4,
       "citationExpected": 0,
       "citationStatusOk": 0,
-      "ms": 5,
+      "ms": 4,
       "mode": "deterministic"
     },
     {
@@ -283,7 +283,7 @@
       "locationTotal": 5,
       "citationExpected": 2,
       "citationStatusOk": 0,
-      "ms": 2,
+      "ms": 4,
       "mode": "deterministic"
     },
     {
@@ -467,7 +467,7 @@
       "locationTotal": 4,
       "citationExpected": 0,
       "citationStatusOk": 0,
-      "ms": 5,
+      "ms": 2,
       "mode": "deterministic"
     },
     {
@@ -488,7 +488,7 @@
       "locationTotal": 5,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 3,
+      "ms": 2,
       "mode": "deterministic"
     },
     {
@@ -509,7 +509,7 @@
       "locationTotal": 5,
       "citationExpected": 0,
       "citationStatusOk": 0,
-      "ms": 4,
+      "ms": 2,
       "mode": "deterministic"
     },
     {
@@ -552,7 +552,7 @@
       "locationTotal": 4,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 3,
+      "ms": 11,
       "mode": "deterministic"
     },
     {
@@ -693,7 +693,7 @@
       "locationTotal": 0,
       "citationExpected": 0,
       "citationStatusOk": 0,
-      "ms": 2,
+      "ms": 3,
       "mode": "deterministic"
     },
     {
@@ -720,7 +720,7 @@
       "locationTotal": 0,
       "citationExpected": 0,
       "citationStatusOk": 0,
-      "ms": 2,
+      "ms": 3,
       "mode": "deterministic"
     },
     {
@@ -747,7 +747,7 @@
       "locationTotal": 0,
       "citationExpected": 0,
       "citationStatusOk": 0,
-      "ms": 2,
+      "ms": 3,
       "mode": "deterministic"
     },
     {
@@ -768,7 +768,7 @@
       "locationTotal": 5,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 3,
+      "ms": 4,
       "mode": "deterministic"
     },
     {
@@ -789,7 +789,7 @@
       "locationTotal": 5,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 2,
+      "ms": 11,
       "mode": "deterministic"
     },
     {
@@ -808,7 +808,7 @@
       "locationTotal": 5,
       "citationExpected": 0,
       "citationStatusOk": 0,
-      "ms": 3,
+      "ms": 4,
       "mode": "deterministic"
     }
   ]

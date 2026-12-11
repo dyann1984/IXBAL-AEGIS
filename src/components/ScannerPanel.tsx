@@ -23,7 +23,7 @@ const STEPS = [
 
 const sha256Hex = async (s: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).map((b) => b.toString(16).padStart(2, "0")).join("");
 
-export function ScannerPanel({ mode, after }: Props) {
+export function ScannerPanel({ mode, after, autoCamera }: Props & { autoCamera?: boolean }) {
   const router = useRouter();
   const [pages, setPages] = useState<Page[]>([]);
   const [sel, setSel] = useState<number | null>(null);
@@ -47,6 +47,11 @@ export function ScannerPanel({ mode, after }: Props) {
   const stopCam = useCallback(() => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; setCam("off"); }, []);
   useEffect(() => () => { stream.current?.getTracks().forEach((t) => t.stop()); }, []);
   useEffect(() => () => { if (pdfUrl) URL.revokeObjectURL(pdfUrl); }, [pdfUrl]);
+  // Deep link from the dashboard "Cámara" action (/scan?cam=1): open the viewfinder immediately.
+  useEffect(() => {
+    if (!autoCamera) return;
+    void startCam();
+  }, [autoCamera]);
 
   async function startCam() {
     setMsg(null);
