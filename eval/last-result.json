@@ -1,0 +1,81 @@
+{
+  "at": "2026-12-11T16:58:43.432Z",
+  "totals": {
+    "expected": 16,
+    "truePositives": 15,
+    "falsePositives": 1,
+    "precision": 0.9375,
+    "recall": 0.9375
+  },
+  "results": [
+    {
+      "id": "demo",
+      "expected": 9,
+      "detected": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E4b",
+        "E5",
+        "E6",
+        "E7",
+        "E8"
+      ],
+      "missed": [],
+      "falsePositives": [
+        {
+          "type": "termination-without-notice",
+          "excerpt": "rescindirá sin previo aviso"
+        }
+      ],
+      "truePositives": 9,
+      "precision": 0.9,
+      "recall": 1,
+      "ms": 125
+    },
+    {
+      "id": "compraventa",
+      "expected": 6,
+      "detected": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5"
+      ],
+      "missed": [
+        "C6"
+      ],
+      "falsePositives": [],
+      "truePositives": 5,
+      "precision": 1,
+      "recall": 0.8333333333333334,
+      "ms": 6
+    },
+    {
+      "id": "limpio",
+      "expected": 0,
+      "detected": [],
+      "missed": [],
+      "falsePositives": [],
+      "truePositives": 0,
+      "precision": null,
+      "recall": null,
+      "ms": 14
+    },
+    {
+      "id": "inyeccion",
+      "expected": 1,
+      "detected": [
+        "I1"
+      ],
+      "missed": [],
+      "falsePositives": [],
+      "truePositives": 1,
+      "precision": 1,
+      "recall": 1,
+      "ms": 2
+    }
+  ]
+}

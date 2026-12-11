@@ -1,4 +1,3 @@
-# Security
-Implemented (MISSION 001): security headers + CSP (inline scripts still allowed; nonce CSP pending), server-side auth gate, Zod validation on auth input, no user enumeration on password reset, dev bypass disabled in production, RLS written in SQL (untested).
-NOT implemented yet: upload validation, rate limiting, CSRF review, prompt-injection defenses, audit writes, retention, SSRF guards. Do not claim otherwise.
-Dependency audit: see TEST_REPORT.md.
+# Security (state after MISSION 002)
+Implemented & tested: magic-byte/MIME/extension validation; size limit; filename sanitisation; write-once original; owner-scoped local store (traversal-safe ids); IDOR → 404; same-origin check on mutating routes (CSRF); per-user rate limits; Zod validation; log redaction; security headers/CSP; dev bypass inert in production (production run returned 401); documents treated as untrusted data and never concatenated into any instruction (no model is used); AEGIS flags injection text.
+NOT implemented/validated: Supabase RLS (migration unverified on a live DB); SSRF controls (no outbound fetch exists yet — add allowlist before KIN lookup); nonce CSP; malware scanning; shared rate limiter; XSS review is by construction (React escaping, no dangerouslySetInnerHTML).

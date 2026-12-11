@@ -7,8 +7,8 @@ import { NavLinks } from "./NavLinks";
 import { t, type Lang } from "@/lib/i18n";
 
 export function AppShell({
-  lang, email, children,
-}: { lang: Lang; email: string | null; children: React.ReactNode }) {
+  lang, email, localMode, children,
+}: { lang: Lang; email: string | null; localMode?: boolean; children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-screen">
       <aside className="hidden w-64 shrink-0 flex-col border-r border-gold/20 bg-jade/70 p-4 md:flex">
@@ -30,6 +30,7 @@ export function AppShell({
             <NavLinks lang={lang} compact />
           </nav>
         </header>
+        {localMode && <p role="status" className="bg-gold/20 px-4 py-1 text-center text-xs text-gold-lum" data-testid="local-banner">MODO LOCAL DE DESARROLLO · sin Supabase · los datos se guardan en .aegis-local/ de este equipo</p>}
         <main className="relative mx-auto max-w-6xl p-5 md:p-10">{children}</main>
         <p className="px-10 pb-6 text-xs text-silver/50">{t(lang, "disclaimer")}</p>
       </div>

@@ -1,15 +1,19 @@
-import { PlannedPage } from "@/components/PlannedPage";
-import { getLang } from "@/lib/auth";
+import { notFound } from "next/navigation";
+import { ReviewView } from "@/components/ReviewView";
+import { requireUser } from "@/lib/auth";
+import { isValidId, loadAnalysis, loadState } from "@/store/local";
 
-export default async function Page() {
-  const lang = await getLang();
-  const es = lang === "es";
+export default async function Review({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const user = await requireUser();
+  if (!isValidId(id)) notFound();
+  const a = await loadAnalysis(user.id, id); // owner-scoped lookup: foreign ids → 404 (no IDOR)
+  if (!a) notFound();
+  const s = await loadState(user.id, id);
   return (
-    <PlannedPage
-      lang={lang}
-      title={es ? "Resultados de revisión" : "Review results"}
-      mission="MISSION 002–003"
-      description={es ? "Vista previa con fragmentos resaltados, hallazgos por agente y correcciones aceptables o rechazables." : "Preview with highlighted fragments, findings by agent and accept/reject corrections."}
-    />
+    <div className="space-y-4">
+      <h1 className="font-display text-2xl gold-text">Resultados de revisión</h1>
+      <ReviewView analysis={a} initialDecisions={s.decisions} mode="server" />
+    </div>
   );
 }

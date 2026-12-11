@@ -1,8 +1,8 @@
 # Test report (observed results only)
-2026-12-11, Node v24.22.3, Windows 11:
-- `npm run lint`: pass (0 errors).
-- `npm run typecheck` (tsc --noEmit): pass.
-- `npm test` (vitest): 3 files, 6 tests passed (i18n parity, env/OAuth gating, dev-bypass in prod, demo doc markers).
-- `npm run build`: pass, 14 routes.
-- Manual visual check in browser of /login and /dashboard (dev bypass): rendered correctly.
-Not run: Playwright E2E, RLS tests (no Supabase), npm audit (see below), accessibility audit.- `npm audit`: found 0 vulnerabilities (2026-12-11).
+2026-12-11, Node v24.22.3, Windows 11 — MISSION 002:
+- lint: 0 problems. tsc --noEmit: clean. build: pass. npm audit: 0 vulnerabilities.
+- vitest: 8 files / 56 tests passed (incl. real Tesseract OCR).
+- playwright (chromium): 7/7 passed.
+- eval corpus: 15/16 detected, 1 false positive, 1 miss (see MISSION_002_FINAL_REPORT.md).
+Not run: RLS tests (no Supabase), provider-failure tests with real providers, accessibility audit, visual comparison with references.
+MISSION 001 results (earlier): 6 unit tests passed; build passed.

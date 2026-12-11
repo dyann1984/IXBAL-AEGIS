@@ -1,7 +1,10 @@
 # Tasks
-Done (M001): scaffold, design tokens, logo variants (horizontal/compact/isotype/mono), login/register, dashboard, route skeleton, i18n, CSP headers, SQL migration, CI workflow, 6 unit tests.
-Next (priority): 
-1. Apply migration to a Supabase project and write RLS isolation tests (two users).
-2. MISSION 002: upload + validation + SHA-256 + text extraction + OCR + orchestrator + first agents (X-RAY, AH TZ'IB) with real provider adapters.
-3. Favicon + report logo export; compare visuals to reference images.
-4. Nonce-based CSP; rate limiting; Playwright E2E.
+## Done (M001) scaffold, design system, auth screens, dashboard, schema, CI.
+## Done (M002) ingestion, extraction+OCR, orchestrator, 8 deterministic agents, review UI, corrections, agents center, demo, eval harness, 56 unit + 7 E2E tests. See MISSION_002_FINAL_REPORT.md.
+## Next (M003)
+1. KIN/HELIOS official-source retrieval (allowlisted fetch, evidence fields: url, title, authority, date, excerpt, location, retrieved_at).
+2. Provider adapters (Ollama → Claude → Gemini) with consent gate, timeouts, schema validation; re-run prompt-injection tests with a real model.
+3. Supabase persistence (storage bucket, tables) + two-user RLS tests against a live project.
+4. DOCX/PDF export of corrected version; scanned-PDF OCR (render pages).
+5. Missing rules found by eval (delivery-before-execution); grow corpus; nonce-based CSP; shared rate limiter.
+6. Visual audit against the reference images.
