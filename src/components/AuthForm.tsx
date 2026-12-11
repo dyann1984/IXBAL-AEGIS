@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Sparkles, ArrowRight } from "lucide-react";
 import { z } from "zod";
 import { getBrowserClient } from "@/lib/supabase-browser";
 import { dictionaries, type Lang } from "@/lib/i18n";
@@ -79,7 +79,6 @@ export function AuthForm({ mode, lang, supabaseUrl, supabaseAnonKey, googleEnabl
       return setMsg(es ? "Escribe un correo válido primero." : "Enter a valid email first.");
     }
     await client().auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/login` });
-    // Same message regardless of account existence (no user enumeration).
     setMsg(es ? "Si la cuenta existe, recibirás un correo." : "If the account exists, you will receive an email.");
   }
 
@@ -94,70 +93,105 @@ export function AuthForm({ mode, lang, supabaseUrl, supabaseAnonKey, googleEnabl
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       {!configured && (
-        <p role="status" className="rounded-lg border border-risk/50 bg-risk/10 p-3 text-sm text-risk">
+        <p role="status" className="rounded-xl border border-risk/45 bg-risk/10 p-3 text-xs text-risk">
           {d.auth_off}
         </p>
       )}
       <div>
-        <label htmlFor="email" className="mb-1 block text-sm text-silver">{d.email}</label>
-        <input id="email" name="email" type="email" autoComplete="email" required className="field" disabled={!configured} />
+        <label htmlFor="email" className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-silver">
+          {d.email}
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="abogado@despacho.mx"
+          required
+          className="field"
+          disabled={!configured}
+        />
       </div>
       <div>
-        <label htmlFor="password" className="mb-1 block text-sm text-silver">{d.password}</label>
+        <label htmlFor="password" className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-silver">
+          {d.password}
+        </label>
         <div className="relative">
           <input
-            id="password" name="password" required disabled={!configured}
+            id="password"
+            name="password"
+            required
+            disabled={!configured}
             type={show ? "text" : "password"}
             autoComplete={mode === "login" ? "current-password" : "new-password"}
             className="field pr-11"
           />
           <button
-            type="button" onClick={() => setShow((s) => !s)}
-            aria-label={show ? d.hide : d.show} aria-pressed={show}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-silver hover:text-warm"
+            type="button"
+            onClick={() => setShow((s) => !s)}
+            aria-label={show ? d.hide : d.show}
+            aria-pressed={show}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-silver transition hover:text-ivory"
           >
-            {show ? <EyeOff size={18} /> : <Eye size={18} />}
+            {show ? <EyeOff size={17} /> : <Eye size={17} />}
           </button>
         </div>
       </div>
+
       {mode === "login" && (
-        <div className="flex items-center justify-between text-sm">
-          <label className="flex items-center gap-2 text-silver">
-            <input type="checkbox" name="remember" className="accent-[#D4AF37]" /> {d.remember}
+        <div className="flex items-center justify-between text-xs">
+          <label className="flex cursor-pointer items-center gap-2 text-silver">
+            <input type="checkbox" name="remember" className="accent-[#C6A15B]" /> {d.remember}
           </label>
-          <button type="button" onClick={(e) => recover(e.currentTarget.form!)} className="text-turquoise hover:underline">
+          <button type="button" onClick={(e) => recover(e.currentTarget.form!)} className="text-jade hover:underline">
             {d.forgot}
           </button>
         </div>
       )}
-      <button type="submit" className="btn-gold w-full" disabled={!configured || busy}>
+
+      <button type="submit" className="btn-gold flex w-full items-center justify-center gap-2" disabled={!configured || busy}>
         {mode === "login" ? d.sign_in : d.create_account}
+        <ArrowRight size={16} aria-hidden />
       </button>
+
       {mode === "login" && (
-        <button type="button" onClick={enterDemo} disabled={!configured || busy} data-testid="demo-access"
-          className="btn-ghost w-full border-turquoise/60 text-turquoise">
-          {es ? "Acceder a la demo" : "Access the demo"}
+        <button
+          type="button"
+          onClick={enterDemo}
+          disabled={!configured || busy}
+          data-testid="demo-access"
+          className="btn-ghost flex w-full items-center justify-center gap-2 border-jade/45 bg-jade/5 text-jade hover:border-jade hover:bg-jade/10"
+        >
+          <Sparkles size={15} aria-hidden />
+          {es ? "Acceso Jurado · Modo Demostración" : "Jury Access · Demo Mode"}
         </button>
       )}
-      {msg && <p role="status" className="text-sm text-gold-lum">{msg}</p>}
 
-      <div className="flex items-center gap-3 text-xs text-silver/60"><span className="h-px flex-1 bg-silver/20" />OAuth<span className="h-px flex-1 bg-silver/20" /></div>
-      <div className="grid gap-2">
-        <button type="button" className="btn-ghost" disabled={!googleEnabled} onClick={() => oauth("google")}>
-          {d.google}{!googleEnabled && <span className="ml-2 text-xs text-silver/60">({d.provider_off})</span>}
+      {msg && <p role="status" className="rounded-lg border border-gold/30 bg-gold/10 px-3 py-2 text-xs text-gold-lum">{msg}</p>}
+
+      <div className="flex items-center gap-3 pt-1 text-[11px] uppercase tracking-wider text-muted">
+        <span className="h-px flex-1 bg-gold/15" />OAuth<span className="h-px flex-1 bg-gold/15" />
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 text-xs">
+        <button type="button" className="btn-ghost truncate px-3 py-2" disabled={!googleEnabled} onClick={() => oauth("google")}>
+          Google{!googleEnabled && <span className="ml-1 text-[10px] text-muted">({d.provider_off})</span>}
         </button>
-        <button type="button" className="btn-ghost" disabled={!microsoftEnabled} onClick={() => oauth("azure")}>
-          {d.microsoft}{!microsoftEnabled && <span className="ml-2 text-xs text-silver/60">({d.provider_off})</span>}
+        <button type="button" className="btn-ghost truncate px-3 py-2" disabled={!microsoftEnabled} onClick={() => oauth("azure")}>
+          Microsoft{!microsoftEnabled && <span className="ml-1 text-[10px] text-muted">({d.provider_off})</span>}
         </button>
       </div>
-      <p className="text-center text-sm text-silver">
+
+      <p className="pt-1 text-center text-xs text-silver">
         {mode === "login" ? (
           <Link href="/register" className="text-gold-lum hover:underline">{d.create_account}</Link>
         ) : (
           <Link href="/login" className="text-gold-lum hover:underline">{d.login_title}</Link>
         )}
-        {" · "}
-        <Link href="/demo" className="text-turquoise hover:underline">Demo</Link>
+        <span className="mx-2 text-muted">·</span>
+        <Link href="/demo" className="text-jade hover:underline">
+          {es ? "Demo sin registro" : "No-signup Demo"}
+        </Link>
       </p>
     </form>
   );

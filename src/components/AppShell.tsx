@@ -7,34 +7,97 @@ import { NavLinks } from "./NavLinks";
 import { t, type Lang } from "@/lib/i18n";
 
 export function AppShell({
-  lang, email, localMode, isDemo, children,
-}: { lang: Lang; email: string | null; localMode?: boolean; isDemo?: boolean; children: React.ReactNode }) {
+  lang,
+  email,
+  localMode,
+  isDemo,
+  children,
+}: {
+  lang: Lang;
+  email: string | null;
+  localMode?: boolean;
+  isDemo?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="relative flex min-h-screen">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-gold/20 bg-jade/70 p-4 md:flex">
-        <Link href="/dashboard" aria-label="IXBAL AEGIS"><Logo variant="compact" className="mb-6 h-14 w-full" /></Link>
+    <div className="relative flex min-h-screen bg-obsidian">
+      {/* Desktop Obsidian Sidebar (chatbot is NOT placed here) */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-gold/15 bg-deep/90 p-4 backdrop-blur-md md:flex">
+        <Link
+          href="/dashboard"
+          aria-label="IXBAL AEGIS"
+          className="mb-6 rounded-xl border border-gold/15 bg-obsidian/50 p-2.5 transition hover:border-gold/35"
+        >
+          <Logo variant="compact" className="h-12 w-full" />
+        </Link>
+
         <nav aria-label="Principal" className="flex flex-1 flex-col gap-1">
           <NavLinks lang={lang} />
         </nav>
-        <div className="space-y-3 border-t border-gold/20 pt-3 text-xs text-silver/70">
-          <LangSwitch lang={lang} label={t(lang, "language")} />
-          <p className="truncate">{email}</p>
+
+        <div className="space-y-3 border-t border-gold/15 pt-4 text-xs text-silver">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] uppercase tracking-wider text-muted">{t(lang, "language")}</span>
+            <LangSwitch lang={lang} label={t(lang, "language")} />
+          </div>
+          {email && (
+            <div className="rounded-lg border border-gold/15 bg-obsidian/60 px-2.5 py-2">
+              <p className="text-[10px] uppercase tracking-wider text-muted">
+                {lang === "es" ? "Sesión activa" : "Active session"}
+              </p>
+              <p className="truncate font-mono text-[11px] text-ivory">{email}</p>
+            </div>
+          )}
         </div>
       </aside>
-      <div className="relative flex-1 overflow-hidden">
-        <CornerOrnament className="pointer-events-none absolute right-0 top-0 h-28 w-28 rotate-90" />
-        <CornerOrnament className="pointer-events-none absolute bottom-0 left-0 h-28 w-28 -rotate-90" />
-        <header className="flex items-center justify-between border-b border-gold/15 p-3 md:hidden">
-          <Logo variant="compact" className="h-10 w-40" />
-          <nav aria-label="Mobile" className="flex gap-1 overflow-x-auto">
+
+      {/* Main Content Area */}
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-x-hidden">
+        <CornerOrnament className="pointer-events-none absolute right-0 top-0 h-28 w-28 rotate-90 opacity-60" />
+        <CornerOrnament className="pointer-events-none absolute bottom-0 left-0 h-28 w-28 -rotate-90 opacity-40" />
+
+        {/* Mobile / Tablet Header */}
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-gold/15 bg-deep/95 px-3 py-2.5 backdrop-blur-md md:hidden">
+          <Link href="/dashboard" aria-label="IXBAL AEGIS" className="shrink-0">
+            <Logo variant="compact" className="h-9 w-36" />
+          </Link>
+          <nav aria-label="Mobile" className="flex items-center gap-1 overflow-x-auto py-0.5">
             <NavLinks lang={lang} compact />
           </nav>
+          <LangSwitch lang={lang} label={t(lang, "language")} />
         </header>
-        {isDemo && <p role="status" className="bg-turquoise/15 px-4 py-1 text-center text-xs text-turquoise" data-testid="demo-banner">{lang === "es" ? "CUENTA DE DEMOSTRACIÓN · datos 100 % ficticios · solo lectura de los casos base · funciones de IA con límite diario" : "DEMO ACCOUNT · 100% fictitious data · base cases are read-only · AI features have a daily limit"}</p>}
-        {localMode && <p role="status" className="bg-gold/20 px-4 py-1 text-center text-xs text-gold-lum" data-testid="local-banner">MODO LOCAL DE DESARROLLO · sin Supabase · los datos se guardan en .aegis-local/ de este equipo</p>}
-        <main className="relative mx-auto max-w-6xl p-5 md:p-10">{children}</main>
-        <p className="px-10 pb-6 text-xs text-silver/50">{t(lang, "disclaimer")}</p>
+
+        {isDemo && (
+          <p
+            role="status"
+            className="border-b border-jade/25 bg-jade/10 px-4 py-1.5 text-center text-xs text-jade"
+            data-testid="demo-banner"
+          >
+            {lang === "es"
+              ? "CUENTA DE DEMOSTRACIÓN · datos 100 % ficticios · solo lectura de los casos base · funciones de IA con límite diario"
+              : "DEMO ACCOUNT · 100% fictitious data · base cases are read-only · AI features have a daily limit"}
+          </p>
+        )}
+        {localMode && (
+          <p
+            role="status"
+            className="border-b border-gold/25 bg-gold/10 px-4 py-1.5 text-center text-xs text-gold-lum"
+            data-testid="local-banner"
+          >
+            MODO LOCAL DE DESARROLLO · sin Supabase · los datos se guardan en .aegis-local/ de este equipo
+          </p>
+        )}
+
+        <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 p-5 pb-20 md:p-8 md:pb-12">
+          {children}
+        </main>
+
+        <footer className="relative z-10 border-t border-gold/10 px-5 py-4 text-xs text-muted md:px-8">
+          {t(lang, "disclaimer")}
+        </footer>
       </div>
+
+      {/* Floating Assistant in bottom-right corner */}
       <FloatingAssistant lang={lang} />
     </div>
   );
