@@ -45,11 +45,11 @@ export function FloatingAssistant({ lang: initial }: { lang: "es" | "en" }) {
   return (
     <div className="fixed bottom-5 right-5 z-50">
       {open ? (
-        <section aria-label="IXBAL" className="panel flex max-h-[80vh] w-[min(94vw,380px)] flex-col overflow-hidden" data-testid="assistant">
+        <section aria-label="IXBAL" style={{ backgroundColor: "#04161a" }} className="stone flex max-h-[80vh] w-[min(94vw,390px)] flex-col overflow-hidden shadow-[0_0_60px_-12px_rgba(0,217,208,.55)]" data-testid="assistant">
           <header className="flex items-center justify-between border-b border-gold/20 px-4 py-3">
             <div className="flex items-center gap-3">
-              <AgentAvatar agent="ixbal" size={44} />
-              <div><p className="text-sm font-semibold">IXBAL</p><p className="text-[11px] text-silver/70">{es ? "Asistente de análisis (no es abogada)" : "Analysis assistant (not a lawyer)"}</p></div>
+              <span className="rounded-full shadow-[0_0_18px_rgba(0,217,208,.5)]"><AgentAvatar agent="ixbal" size={52} /></span>
+              <div><p className="text-sm font-semibold">IXBAL</p><p className="text-[11px] text-silver/70">{es ? "Asistente de análisis (no es abogada)" : "Analysis assistant (not a lawyer)"}</p><p className="mt-0.5 inline-flex items-center gap-1 text-[10px] text-turquoise" data-testid="chat-mode"><span aria-hidden className={`h-1.5 w-1.5 rounded-full ${useModel ? "bg-turquoise" : "bg-silver/50"}`} />{useModel ? (es ? "Modo: modelo local si está disponible; si no, determinista" : "Mode: local model if available, else deterministic") : (es ? "Modo: determinista (sin modelo)" : "Mode: deterministic (no model)")}</p></div>
             </div>
             <div className="flex gap-1">
               <button aria-label={es ? "Borrar historial" : "Clear history"} onClick={() => { setMsgs([]); if (analysisId) sessionStorage.removeItem(key); }} className="p-1 text-silver hover:text-warm"><Trash2 size={15} /></button>
@@ -61,7 +61,7 @@ export function FloatingAssistant({ lang: initial }: { lang: "es" | "en" }) {
             <select value={lang} onChange={(e) => setLang(e.target.value as "es" | "en")} aria-label="Idioma" className="rounded bg-obsidian px-1"><option value="es">ES</option><option value="en">EN</option></select>
             <label className="flex items-center gap-1"><input type="checkbox" checked={useModel} onChange={(e) => setUseModel(e.target.checked)} />{es ? "Usar modelo local" : "Use local model"}</label>
           </div>
-          <div className="flex-1 space-y-3 overflow-auto p-4 text-sm" data-testid="chat-log">
+          <div className="flex-1 space-y-3 overflow-auto bg-[radial-gradient(circle_at_50%_0%,rgba(0,217,208,.08),transparent_60%)] p-4 text-sm" data-testid="chat-log">
             {!analysisId && <p className="text-silver">{es ? "Abre un análisis (Mis documentos) para preguntarme sobre sus hallazgos y evidencias. Solo respondo con base en documentos que tú autorizaste." : "Open an analysis to ask about its findings and evidence. I only answer from documents you authorised."}</p>}
             {analysisId && msgs.length === 0 && <div className="space-y-1">{SUGGEST[lang].map((s) => <button key={s} onClick={() => send(s)} className="block w-full rounded border border-gold/30 px-2 py-1 text-left text-xs text-silver hover:bg-white/5">{s}</button>)}</div>}
             {msgs.map((m, i) => (

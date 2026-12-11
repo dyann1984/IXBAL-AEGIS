@@ -152,14 +152,14 @@ export function StudioView({ analyses, current, readOnlyDemo }: Props) {
   }
 
   const byAgent = (a: string) => current?.analysis.findings.filter((f) => f.agent === a) ?? [];
-  const tabBtn = (id: typeof tab, label: string) => <button key={id} onClick={() => setTab(id)} className={`rounded px-3 py-1 text-sm ${tab === id ? "bg-gold/20 text-gold-lum" : "text-silver hover:text-warm"}`} data-testid={`tab-${id}`}>{label}</button>;
+  const tabBtn = (id: typeof tab, label: string) => <button key={id} onClick={() => setTab(id)} className={`rounded-t-lg border-b-2 px-4 py-1.5 text-sm transition ${tab === id ? "border-gold bg-gold/15 text-gold-lum" : "border-transparent text-silver hover:text-warm"}`} data-testid={`tab-${id}`}>{label}</button>;
   const tb = "rounded border border-gold/30 p-1.5 text-silver hover:bg-white/5 hover:text-warm disabled:opacity-40";
 
   return (
     <div className="space-y-3" data-testid="studio">
       {/* quick actions: every Studio capability one click away */}
-      <nav className="panel flex flex-wrap items-center gap-2 p-2 text-sm" aria-label="Acciones de Doc Studio" data-testid="studio-quick">
-        <button className="btn-ghost px-3 py-1" onClick={() => setTab("editor")} data-testid="q-edit">Editar</button>
+      <nav className="stone flex flex-wrap items-center gap-2 p-3 text-sm" aria-label="Acciones de Doc Studio" data-testid="studio-quick">
+        <button className="btn-ghost px-3 py-1.5" onClick={() => setTab("editor")} data-testid="q-edit">Editar</button>
         <button className="btn-ghost px-3 py-1" disabled={!!busy} onClick={() => exportAs("docx")} data-testid="q-convert" title="Convierte el contenido a DOCX (o use PDF en la barra)">Convertir</button>
         <Link className="btn-ghost px-3 py-1" href="/scan" data-testid="q-scan">Escanear</Link>
         <button className="btn-ghost px-3 py-1" onClick={() => setTab("pdf")} data-testid="q-merge">Unir</button>
@@ -169,7 +169,7 @@ export function StudioView({ analyses, current, readOnlyDemo }: Props) {
         <button className="btn-gold px-3 py-1" onClick={() => setTab("report")} data-testid="q-export">Exportar</button>
       </nav>
       {/* top toolbar */}
-      <div className="panel flex flex-wrap items-center gap-2 p-2" role="toolbar" aria-label="Herramientas">
+      <div className="stone flex flex-wrap items-center gap-2 p-2.5 lg:sticky lg:top-2 lg:z-20" role="toolbar" aria-label="Herramientas">
         <input value={title} onChange={(e) => setTitle(e.target.value)} className="field max-w-xs" aria-label="Título del documento" />
         <button className={tb} title="Documento nuevo" onClick={() => { if (editor.current) editor.current.innerHTML = "<p></p>"; setTitle("Documento nuevo"); onInput(); }}><FilePlus2 size={16} /></button>
         <label className={`${tb} cursor-pointer`} title="Importar DOCX/PDF/TXT"><Upload size={16} /><input type="file" className="sr-only" data-testid="studio-import" accept=".docx,.pdf,.txt,.png,.jpg,.jpeg" onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} /></label>
@@ -194,8 +194,9 @@ export function StudioView({ analyses, current, readOnlyDemo }: Props) {
 
       <div className="grid gap-3 lg:grid-cols-[170px_1fr_320px]">
         {/* left: pages / documents */}
-        <aside className="panel max-h-[70vh] space-y-2 overflow-auto p-2 text-xs" aria-label="Páginas y documentos">
-          <p className="font-semibold text-gold-lum">Documentos analizados</p>
+        <aside className="stone max-h-[78vh] space-y-2 overflow-auto p-3 text-xs" aria-label="Páginas y documentos">
+          <p className="font-display text-sm uppercase tracking-wider text-gold-lum">Vista de páginas</p>
+          <p className="text-[10px] uppercase tracking-widest text-turquoise">Documentos analizados</p>
           {analyses.length === 0 && <p className="text-silver/60">Sin análisis. Cree uno en «Nueva revisión».</p>}
           {analyses.map((a) => <a key={a.id} href={`/studio?id=${a.id}`} className={`block truncate rounded px-1 py-0.5 hover:bg-white/5 ${current?.analysis.id === a.id ? "text-turquoise" : "text-silver"}`}>{a.name}</a>)}
           {pdf && <>
@@ -207,12 +208,12 @@ export function StudioView({ analyses, current, readOnlyDemo }: Props) {
         </aside>
 
         {/* center */}
-        <main className="panel min-h-[60vh] p-3">
+        <main className="stone min-h-[60vh] p-4">
           <div className="mb-2 flex flex-wrap gap-1 border-b border-gold/20 pb-2">
             {tabBtn("editor", "Editor")}{tabBtn("pdf", "PDF")}{tabBtn("diff", "AEGIS Legal Diff")}{tabBtn("compare", "Comparar")}{tabBtn("report", "Reporte")}
           </div>
           <div className={tab === "editor" ? "" : "hidden"}>
-            <div ref={editor} contentEditable suppressContentEditableWarning onInput={onInput} onPaste={(e) => { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); }} onDrop={(e) => e.preventDefault()} className="prose-doc min-h-[50vh] rounded bg-black/20 p-4 leading-relaxed outline-none focus:ring-1 focus:ring-turquoise [&_h1]:mb-2 [&_h1]:font-display [&_h1]:text-2xl [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-xl [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6" data-testid="editor" aria-label="Editor de documento" role="textbox" aria-multiline />
+            <div ref={editor} contentEditable suppressContentEditableWarning onInput={onInput} onPaste={(e) => { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); }} onDrop={(e) => e.preventDefault()} className="prose-doc mx-auto min-h-[56vh] max-w-3xl rounded-sm bg-[#f6f3ea] p-6 leading-relaxed text-[#10201f] shadow-[0_14px_50px_-12px_#000,0_0_0_1px_#d4af37aa] outline-none focus:ring-2 focus:ring-turquoise md:p-10 [&_h1]:mb-2 [&_h1]:font-display [&_h1]:text-2xl [&_h1]:text-[#5a4410] [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:text-[#5a4410] [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6" data-testid="editor" aria-label="Editor de documento" role="textbox" aria-multiline />
             <p className="mt-1 text-[11px] text-silver/60">El texto original no se sobrescribe: las exportaciones son copias nuevas. Edición de texto original de PDF no soportada; los PDF se manipulan por páginas.</p>
           </div>
 
@@ -296,7 +297,7 @@ export function StudioView({ analyses, current, readOnlyDemo }: Props) {
         </main>
 
         {/* right: smart actions */}
-        <aside className="panel max-h-[75vh] space-y-3 overflow-auto p-3 text-xs" aria-label="Acciones inteligentes" data-testid="actions">
+        <aside className="stone max-h-[78vh] space-y-3 overflow-auto p-3 text-xs" aria-label="Acciones inteligentes" data-testid="actions">
           <p className="font-semibold text-gold-lum">Acciones inteligentes</p>
           {!current && <p className="text-silver/60">Abra un documento analizado (columna izquierda) para activar los agentes sobre su contenido.</p>}
           <div className="grid gap-1">

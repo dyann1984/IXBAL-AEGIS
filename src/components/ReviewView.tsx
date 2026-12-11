@@ -5,6 +5,8 @@ import { Check, X, Download, FileDiff, ShieldAlert, ShieldCheck, FileText } from
 import { applyCorrections, type DecisionMap } from "@/core/corrections";
 import { buildReport } from "@/core/report";
 import type { Analysis, Finding } from "@/core/types";
+import { AegisShield } from "./AegisShield";
+import { AgentAvatar, type AgentKey } from "./AgentAvatar";
 
 type Props = { analysis: Analysis; initialDecisions: DecisionMap; mode: "server" | "demo" };
 type SevFilter = Finding["severity"];
@@ -23,6 +25,9 @@ const VER_ES: Record<Finding["verification"], string> = {
 const AGENT_NAME: Record<string, string> = {
   "ixbal-core": "IXBAL CORE", xray: "X-RAY", kin: "KIN", balam: "BALAM", chronos: "CHRONOS", ahtzib: "AH TZ’IB", helios: "HELIOS", redteam: "RED TEAM", aegis: "AEGIS",
 };
+
+const SEV_BAR: Record<SevFilter, string> = { critical: "#E85D65", high: "#F2A65A", medium: "#D4AF37", low: "#8D959B" };
+const toKey = (a: string): AgentKey | null => (a === "ixbal-core" ? "ixbal" : (["xray","kin","balam","chronos","ahtzib","helios","redteam","aegis"].includes(a) ? (a as AgentKey) : null));
 
 const REF_ES: Record<string, string> = {
   "confirmed-nonexistent": "Inexistente confirmada", "not-found": "No encontrada (no prueba inexistencia)", pending: "Pendiente de verificación",
@@ -143,7 +148,7 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
   return (
     <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
       {/* LEFT: extracted original text with highlights */}
-      <section className="panel flex max-h-[80vh] flex-col overflow-hidden" aria-label="Documento">
+      <section className="stone flex max-h-[84vh] flex-col overflow-hidden lg:sticky lg:top-4" aria-label="Documento">
         <header className="flex flex-wrap items-center gap-2 border-b border-gold/20 p-3">
           <FileText size={16} className="text-turquoise" aria-hidden />
           <h2 className="mr-auto truncate text-sm font-semibold">{analysis.documentName}</h2>
@@ -169,7 +174,7 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
           {segments.map((s, i) =>
             s.f ? (
               <mark key={i} data-fid={s.f.id} data-start={s.f.start} onClick={() => select(s.f!)}
-                className={`cursor-pointer rounded px-0.5 text-warm ${SEV_CLASS[s.f.severity]} border-b-2 ${selected === s.f.id ? "ring-2 ring-turquoise" : ""}`}>
+                className={`cursor-pointer rounded px-0.5 text-warm shadow-[0_0_10px_-2px_currentColor] ${SEV_CLASS[s.f.severity]} border-b-2 ${selected === s.f.id ? "ring-2 ring-turquoise" : ""}`}>
                 {s.text}
               </mark>
             ) : <span key={i}>{s.text}</span>,
@@ -179,20 +184,21 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
 
       {/* RIGHT: status, findings, detail */}
       <section className="space-y-4" aria-label="Resultados">
-        <div className={`panel flex flex-wrap items-center gap-4 p-4 ${verdict.tone === "risk" ? "border-risk/60" : verdict.tone === "ok" ? "border-valid/50" : "border-gold/40"}`} data-testid="verdict">
-          <svg viewBox="0 0 64 64" className="h-16 w-16 shrink-0" aria-hidden><path d="M32 4 L54 13 V32 C54 47 44 56 32 60 C20 56 10 47 10 32 V13 Z" fill="rgba(212,175,55,.12)" stroke={verdict.tone === "risk" ? "#E85D65" : verdict.tone === "ok" ? "#35C88A" : "#D4AF37"} strokeWidth="3" /><path d="M32 16 V46 M22 24 H42 M23 24 L19 35 H27 Z M41 24 L37 35 H45 Z" stroke="#00D9D0" strokeWidth="2.2" fill="none" /></svg>
+        <div className={`stone flex flex-wrap items-center gap-4 p-4 shadow-[0_0_50px_-20px_rgba(0,217,208,.5)] ${verdict.tone === "risk" ? "border-risk/60" : verdict.tone === "ok" ? "border-valid/50" : "border-gold/40"}`} data-testid="verdict">
+          <AegisShield busy={false} state={verdict.tone === "risk" ? "warn" : verdict.tone === "ok" ? "ok" : "idle"} className="h-28 w-28 shrink-0" />
           <div className="min-w-0 flex-1"><p className="font-display text-xl text-gold-lum" data-testid="verdict-label">{verdict.label}</p><p className="text-xs text-silver">{verdict.note}</p></div>
           <div className="flex flex-wrap gap-2 text-xs">
             <button className="btn-gold px-3 py-2" onClick={goErrors} data-testid="v-errors">VER ERRORES</button>
             <button className="btn-ghost px-3 py-2" onClick={goEvidence} data-testid="v-evidence">VER EVIDENCIAS</button>
-            <button className="btn-ghost px-3 py-2" onClick={generate} data-testid="v-correct">CORREGIR DOCUMENTO</button>
+            <button className="btn-gold px-3 py-2" onClick={generate} data-testid="v-correct">CORREGIR DOCUMENTO</button>
             <button className="btn-gold px-3 py-2" onClick={downloadCorrected} data-testid="v-download">DESCARGAR DOCUMENTO CORREGIDO</button>
             {mode === "server" && <a className="btn-ghost px-3 py-2" href={`/studio?id=${analysis.id}`} data-testid="v-studio">ABRIR EN DOC STUDIO (PDF/DOCX)</a>}
           </div>
         </div>
-        <div className="panel grid grid-cols-[auto_1fr] gap-4 p-4">
-          <div className="grid h-24 w-24 place-items-center rounded-full border-2 border-gold/60 text-center" aria-label={`Índice orientativo de riesgo ${analysis.risk.index} de 100`}>
-            <div><p className="font-display text-3xl gold-text">{analysis.risk.index}</p><p className="text-[10px] text-silver/70">/100 orientativo</p></div>
+        <div className="stone grid grid-cols-[auto_1fr] gap-4 p-4">
+          <div className="relative h-28 w-28" role="img" aria-label={`Índice orientativo de riesgo ${analysis.risk.index} de 100`}>
+            <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden><circle cx="60" cy="60" r="50" fill="rgba(0,16,18,.6)" stroke="rgba(212,175,55,.2)" strokeWidth="9" /><circle cx="60" cy="60" r="50" fill="none" stroke={analysis.risk.index >= 60 ? "#E85D65" : analysis.risk.index >= 30 ? "#D4AF37" : "#35C88A"} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(analysis.risk.index / 100) * 314} 314`} /></svg>
+            <div className="absolute inset-0 grid place-items-center text-center"><div><p className="font-display text-3xl gold-text">{analysis.risk.index}</p><p className="text-[10px] text-silver/70">/100 orientativo</p></div></div>
           </div>
           <div className="text-sm">
             <p className="font-semibold">{analysis.classification.type}</p>
@@ -201,10 +207,11 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
               {analysis.findings.length} hallazgos · {counts.critical} críticos · {counts.high} altos · {counts.medium} medios · {counts.low} bajos · {pending} sin decidir
             </p>
             <details className="mt-1 text-xs text-silver/60"><summary className="cursor-pointer">Metodología del índice</summary>{analysis.risk.methodology}</details>
+            <div className="mt-2 space-y-1" aria-label="Hallazgos por severidad">{(["critical", "high", "medium", "low"] as const).map((k) => <div key={k} className="flex items-center gap-2 text-[11px]"><span className="w-12 text-silver/70">{SEV_ES[k]}</span><span className="h-1.5 flex-1 overflow-hidden rounded bg-white/10"><span className="block h-full rounded" style={{ width: `${analysis.findings.length ? (counts[k] / analysis.findings.length) * 100 : 0}%`, background: SEV_BAR[k] }} /></span><span className="w-5 text-right text-silver">{counts[k]}</span></div>)}</div>
           </div>
         </div>
 
-        <div className="panel p-3 text-xs" data-testid="mode-badge">
+        <div className="stone px-5 py-4 text-xs" data-testid="mode-badge">
           <p className="font-semibold text-gold-lum">
             Modo activo: {analysis.mode === "deterministic" ? "DETERMINISTA (sin modelo generativo)" : analysis.mode === "local-private" ? "LOCAL PRIVADO (reglas + modelo local)" : "HÍBRIDO (reglas + proveedor externo autorizado)"}
           </p>
@@ -218,7 +225,7 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
         </div>
 
         {analysis.references && analysis.references.length > 0 && (
-          <div className="panel p-3 text-xs" data-testid="references">
+          <div className="stone px-5 py-4 text-xs" data-testid="references">
             <p className="mb-2 font-semibold text-gold-lum">Referencias legales verificadas por KIN + HELIOS</p>
             <ul className="space-y-1.5">
               {analysis.references.map((r, i) => (
@@ -228,13 +235,13 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
           </div>
         )}
 
-        <div className="panel p-3">
-          <p className="mb-2 text-xs text-silver/70">Agentes participantes (estado real de la ejecución · {analysis.totalMs} ms)</p>
+        <div className="stone px-5 py-4">
+          <p className="mb-2 text-xs text-silver/70">Agentes responsables · participantes (estado real de la ejecución · {analysis.totalMs} ms)</p>
           <ul className="flex flex-wrap gap-1.5 text-xs" data-testid="agent-runs">
             {analysis.runs.map((r) => (
-              <li key={r.agent} className={`rounded-full border px-2 py-0.5 ${r.status === "completed" ? "border-valid/50 text-valid" : r.status === "skipped" ? "border-silver/30 text-silver/60" : "border-risk/50 text-risk"}`}
+              <li key={r.agent} className={`flex items-center gap-1.5 rounded-full border py-0.5 pl-0.5 pr-2 ${r.status === "completed" ? "border-valid/50 text-valid" : r.status === "skipped" ? "border-silver/30 text-silver/60" : "border-risk/50 text-risk"}`}
                 title={r.error ?? `${r.durationMs} ms`}>
-                {AGENT_NAME[r.agent]} · {r.status} · {r.findings}
+                {toKey(r.agent) && <AgentAvatar agent={toKey(r.agent)!} size={22} />}{AGENT_NAME[r.agent]} · {r.status} · {r.findings}
               </li>
             ))}
           </ul>
@@ -258,11 +265,11 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
           {visible.map((f) => (
             <li key={f.id}>
               <button onClick={() => select(f)} aria-current={selected === f.id} data-testid="finding-item"
-                className={`panel w-full p-3 text-left text-sm transition ${selected === f.id ? "border-turquoise" : ""}`}>
+                style={{ borderLeft: `4px solid ${SEV_BAR[f.severity]}` }} className={`panel w-full p-3 text-left text-sm transition hover:border-turquoise/70 ${selected === f.id ? "border-turquoise shadow-[0_0_24px_-8px_#00d9d0]" : ""}`}>
                 <span className="flex items-center gap-2">
                   <span className={`rounded border px-1.5 text-[11px] ${SEV_CLASS[f.severity]}`}>{SEV_ES[f.severity]}</span>
                   <span className="font-medium">{f.type}</span>
-                  <span className="ml-auto text-[11px] text-silver/60">{AGENT_NAME[f.agent]} · p.{f.page}</span>
+                  <span className="ml-auto flex items-center gap-1 text-[11px] text-silver/60">{toKey(f.agent) && <AgentAvatar agent={toKey(f.agent)!} size={20} />}{AGENT_NAME[f.agent]} · p.{f.page}</span>
                 </span>
                 <span className="mt-1 flex items-center gap-1 text-xs text-silver/80">
                   {isPending(f) ? <ShieldAlert size={13} className="text-gold-lum" aria-hidden /> : <ShieldCheck size={13} className="text-valid" aria-hidden />}
@@ -274,7 +281,7 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
         </ul>
 
         {sel && (
-          <article className="panel space-y-3 p-4 text-sm" data-testid="finding-detail" aria-live="polite">
+          <article className="stone space-y-3 p-4 text-sm" data-testid="finding-detail" aria-live="polite">
             <ol className="flex flex-wrap gap-1 text-[10px] uppercase tracking-wide text-silver/60">
               {["Original", "Error", "Evidencia", "Corrección", "Validación humana"].map((s, i) => <li key={s} className="after:ml-1 after:content-['→'] last:after:content-['']">{i + 1}. {s}</li>)}
             </ol>
@@ -313,16 +320,16 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
         {err && <p role="alert" className="text-sm text-risk">{err}</p>}
         <div className="flex flex-wrap gap-2">
           <button className="btn-gold flex items-center gap-1" onClick={generate} data-testid="generate"><FileDiff size={16} />Generar versión corregida</button>
-          <button className="btn-ghost flex items-center gap-1" onClick={report} data-testid="report"><Download size={16} />Descargar reporte</button>
+          <button className="btn-gold flex items-center gap-1" onClick={report} data-testid="report"><Download size={16} />Descargar reporte</button>
         </div>
 
         {corrected && (
-          <div className="panel space-y-2 p-4 text-sm" data-testid="corrected">
+          <div className="stone space-y-3 p-4 text-sm" data-testid="corrected">
             <p className="font-semibold">Comparación original → corregida {corrected.version ? `(v${corrected.version})` : ""}</p>
             {corrected.applied.length === 0 && <p className="text-silver/70">No hay correcciones aceptadas aplicables. El original permanece intacto.</p>}
-            <ul className="space-y-1 text-xs">{corrected.applied.map((c) => <li key={c.findingId}>p.{c.page}: <del className="text-risk">{c.from}</del> → <ins className="text-valid no-underline">{c.to}</ins>{c.edited && " (editada)"}</li>)}</ul>
+            <ul className="space-y-2 text-xs">{corrected.applied.map((c) => <li key={c.findingId} className="grid gap-2 sm:grid-cols-2"><div className="rounded-lg border border-risk/40 bg-risk/10 p-2"><p className="mb-1 text-[10px] uppercase tracking-wider text-risk">Antes · p.{c.page}</p><del className="text-warm">{c.from}</del></div><div className="rounded-lg border border-valid/40 bg-valid/10 p-2"><p className="mb-1 text-[10px] uppercase tracking-wider text-valid">Después{c.edited && " (editada)"}</p><ins className="text-warm no-underline">{c.to}</ins></div></li>)}</ul>
             {corrected.skipped.map((s) => <p key={s.findingId} className="text-xs text-gold-lum">Omitida {s.findingId}: {s.reason}</p>)}
-            <button className="btn-ghost" onClick={() => download("documento-corregido.txt", corrected.text)}>Descargar versión corregida (.txt)</button>
+            <button className="btn-gold" onClick={() => download("documento-corregido.txt", corrected.text)}>Descargar versión corregida (.txt)</button>
             <p className="text-[11px] text-silver/60">La versión corregida es un archivo nuevo; el documento original no se modifica.</p>
           </div>
         )}
