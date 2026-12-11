@@ -1,54 +1,73 @@
 import { ArrowRight } from "lucide-react";
+import { AGENT_META, AgentAvatar, type AgentKey } from "@/components/AgentAvatar";
 import { requireUser } from "@/lib/auth";
 import { listAnalysesFor } from "@/store";
 
-const CATALOG = [
-  { id: "ixbal-core", name: "IXBAL CORE", role: "Orquestador: clasifica, selecciona agentes, consolida y calcula el índice", hue: "#D4AF37" },
-  { id: "xray", name: "X-RAY", role: "Contradicciones, numeración, campos incompletos, referencias cruzadas", hue: "#00D9D0" },
-  { id: "kin", name: "KIN", role: "Referencias legales y jurisdicción (sin consulta oficial aún)", hue: "#F5D477" },
-  { id: "balam", name: "BALAM", role: "Indicadores de riesgo contractual (no confirma fraude)", hue: "#E85D65" },
-  { id: "chronos", name: "CHRONOS", role: "Fechas, cronología y contradicciones temporales (preliminar)", hue: "#35C88A" },
-  { id: "ahtzib", name: "AH TZ’IB", role: "Concordancia y ortografía mecánica, sin alterar hechos", hue: "#D8DDE1" },
-  { id: "helios", name: "HELIOS", role: "Contrato de verificación de evidencias; recuperación léxica lista, híbrida pendiente", hue: "#F5D477" },
-  { id: "redteam", name: "RED TEAM", role: "Auditoría independiente: puede degradar o rechazar hallazgos", hue: "#E85D65" },
-  { id: "aegis", name: "AEGIS", role: "Seguridad del contenido: detecta instrucciones dirigidas a IA", hue: "#00D9D0" },
+// Maps catalogue entries to the agent ids stored in real runs/findings.
+const ORDER: { key: AgentKey; ids: string[] }[] = [
+  { key: "ixbal", ids: ["ixbal-core", "ixbal", "core"] },
+  { key: "xray", ids: ["xray"] },
+  { key: "kin", ids: ["kin"] },
+  { key: "balam", ids: ["balam"] },
+  { key: "chronos", ids: ["chronos"] },
+  { key: "ahtzib", ids: ["ahtzib"] },
+  { key: "helios", ids: ["helios"] },
+  { key: "redteam", ids: ["redteam"] },
+  { key: "aegis", ids: ["aegis"] },
 ];
 
 export default async function Agents() {
   const user = await requireUser();
   const analyses = await listAnalysesFor(user);
-  const runs = analyses.flatMap((a) => a.runs.map((r) => ({ ...r, at: r.startedAt })));
+  const runs = analyses.flatMap((a) => a.runs);
+  const findings = analyses.flatMap((a) => a.findings);
+  const sources = analyses.filter((a) => a.mode !== "deterministic").length;
+
   return (
-    <div className="space-y-6">
-      <h1 className="font-display text-3xl gold-text">Agentes IXBAL</h1>
-      <p className="max-w-2xl text-sm text-silver">Estados calculados a partir de las ejecuciones reales almacenadas ({analyses.length} análisis). No se muestra actividad simulada. Todos los agentes de esta versión son deterministas: no hay modelos de IA conectados.</p>
+    <div className="space-y-6" data-testid="agents-center">
+      <header>
+        <h1 className="font-display text-3xl gold-text">Centro de mando de agentes</h1>
+        <p className="mt-2 max-w-3xl text-sm text-silver">
+          IXBAL coordina a los agentes. Todo lo que aparece se calcula a partir de {analyses.length} análisis y {runs.length} ejecuciones reales almacenadas: no hay actividad simulada.
+          En modo determinista los agentes usan reglas y el catálogo local; la verificación contra fuentes oficiales (KIN + HELIOS, Cámara de Diputados) se activa en los modos local-privado e híbrido ({sources} análisis lo usaron).
+          Ningún modelo generativo está conectado en el despliegue en la nube.
+        </p>
+      </header>
 
       <div className="panel flex flex-wrap items-center gap-2 p-4 text-xs" aria-label="Flujo de comunicación">
-        {["Documento (no confiable)", "IXBAL CORE", "X-RAY · CHRONOS · KIN · BALAM · AH TZ’IB · AEGIS (en paralelo)", "HELIOS", "RED TEAM", "Revisión humana"].map((s, i, arr) => (
+        {["Documento (dato no confiable)", "AEGIS (higiene)", "IXBAL", "X-RAY · CHRONOS · KIN · BALAM · AH TZ’IB", "HELIOS", "RED TEAM", "Revisión humana"].map((s, i, arr) => (
           <span key={s} className="flex items-center gap-2"><span className="rounded border border-gold/40 px-2 py-1">{s}</span>{i < arr.length - 1 && <ArrowRight size={14} className="text-turquoise" aria-hidden />}</span>
         ))}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {CATALOG.map((c) => {
-          const mine = runs.filter((r) => r.agent === c.id);
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {ORDER.map(({ key, ids }) => {
+          const m = AGENT_META[key];
+          const mine = runs.filter((r) => ids.includes(r.agent));
           const done = mine.filter((r) => r.status === "completed");
           const errors = mine.filter((r) => ["failed", "timeout", "cancelled"].includes(r.status));
-          const last = mine.map((r) => r.at).sort().at(-1);
+          const fs = findings.filter((f) => ids.includes(f.agent));
+          const ev = fs.reduce((s, f) => s + f.evidence.length, 0);
+          const last = mine.map((r) => r.startedAt).sort().at(-1);
           const avg = done.length ? Math.round(done.reduce((s, r) => s + r.durationMs, 0) / done.length) : null;
+          const active = mine.length > 0;
           return (
-            <article key={c.id} className="panel p-4 text-sm" data-testid={`agent-${c.id}`}>
+            <article key={key} className="panel relative overflow-hidden p-4 text-sm" data-testid={`agent-${key === "xray" ? "xray" : key === "ixbal" ? "ixbal-core" : key}`} style={{ boxShadow: `0 0 0 1px ${m.hue}33, 0 10px 40px -20px ${m.hue}88` }}>
               <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-lg border font-display text-xs" style={{ borderColor: c.hue, color: c.hue }}>{c.name.slice(0, 2)}</span>
-                <div><h2 className="font-display text-lg text-gold-lum">{c.name}</h2><p className="text-[11px] text-silver/60">{mine.length ? "activo en ejecuciones previas" : "sin ejecuciones registradas"}</p></div>
+                <AgentAvatar agent={key} size={68} />
+                <div className="min-w-0">
+                  <h2 className="font-display text-xl" style={{ color: m.hue }}>{m.name}</h2>
+                  <p className="text-xs text-silver">{m.title}</p>
+                  <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-silver/70"><span aria-hidden className={`h-2 w-2 rounded-full ${active ? "bg-turquoise" : "bg-white/20"}`} />{active ? `Ejecutado ${mine.length} vez/veces` : "Sin ejecuciones registradas"}</p>
+                </div>
               </div>
-              <p className="mt-2 text-xs text-silver">{c.role}</p>
+              <p className="mt-3 text-xs text-silver">{m.specialty}</p>
               <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-silver/80">
-                <dt>Tareas completadas</dt><dd>{done.length}</dd>
-                <dt>Hallazgos emitidos</dt><dd>{mine.reduce((s, r) => s + r.findings, 0)}</dd>
+                <dt>Hallazgos emitidos</dt><dd>{fs.length || mine.reduce((s, r) => s + r.findings, 0)}</dd>
+                <dt>Evidencias vinculadas</dt><dd>{ev}</dd>
                 <dt>Duración media</dt><dd>{avg === null ? "—" : `${avg} ms`}</dd>
                 <dt>Errores observados</dt><dd>{errors.length}</dd>
-                <dt>Última actividad</dt><dd>{last ? new Date(last).toLocaleString("es-MX") : "—"}</dd>
+                <dt>Actividad reciente</dt><dd>{last ? new Date(last).toLocaleString("es-MX") : "—"}</dd>
               </dl>
             </article>
           );

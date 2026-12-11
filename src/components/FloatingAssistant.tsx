@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { MessageCircle, Minus, Send, Trash2, X } from "lucide-react";
+import { Minus, Send, Trash2, X } from "lucide-react";
+import { AgentAvatar } from "./AgentAvatar";
 
 type Msg = { role: "user" | "assistant"; text: string; meta?: string; cites?: { id: string; label: string }[] };
 const SUGGEST = {
-  es: ["¿Cuál es el hallazgo más grave?", "Explica la cita legal marcada", "¿Qué evidencia respalda los hallazgos?"],
-  en: ["What is the most serious finding?", "Explain the flagged legal citation", "What evidence backs the findings?"],
+  es: ["¿Qué errores tiene mi documento?", "¿Por qué esta cláusula representa un riesgo?", "¿Qué artículo respalda esta observación?", "¿Cómo puedo corregirlo?", "¿Qué fechas debo revisar?"],
+  en: ["What errors does my document have?", "Why is this clause a risk?", "Which article backs this observation?", "How can I fix it?", "Which dates should I review?"],
 };
 
 /** IXBAL assistant: grounded in the open analysis (IXBAL CORE findings + HELIOS retrieval). Local model only; history lives in sessionStorage. */
@@ -47,9 +48,7 @@ export function FloatingAssistant({ lang: initial }: { lang: "es" | "en" }) {
         <section aria-label="IXBAL" className="panel flex max-h-[80vh] w-[min(94vw,380px)] flex-col overflow-hidden" data-testid="assistant">
           <header className="flex items-center justify-between border-b border-gold/20 px-4 py-3">
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-full border border-gold/60 bg-gradient-to-b from-petrol to-obsidian" aria-hidden>
-                <svg viewBox="0 0 40 40" className="h-8 w-8"><circle cx="20" cy="15" r="7" fill="#D8C9A8" /><path d="M9 15c0-8 6-11 11-11s11 3 11 11c-2-4-5-6-11-6s-9 2-11 6z" fill="#0A292C" stroke="#D4AF37" strokeWidth="1" /><path d="M10 38c1-9 5-12 10-12s9 3 10 12z" fill="#061D20" stroke="#D4AF37" strokeWidth="1" /><path d="M13 8l7-5 7 5" fill="none" stroke="#00D9D0" strokeWidth="1.2" /></svg>
-              </span>
+              <AgentAvatar agent="ixbal" size={44} />
               <div><p className="text-sm font-semibold">IXBAL</p><p className="text-[11px] text-silver/70">{es ? "Asistente de análisis (no es abogada)" : "Analysis assistant (not a lawyer)"}</p></div>
             </div>
             <div className="flex gap-1">
@@ -82,8 +81,10 @@ export function FloatingAssistant({ lang: initial }: { lang: "es" | "en" }) {
           <p className="px-4 pb-2 text-[10px] text-silver/50">{es ? "No es asesoría jurídica. El chat solo usa el modelo local; el documento no sale de tu equipo." : "Not legal advice. Chat uses the local model only; the document stays on your machine."}</p>
         </section>
       ) : (
-        <button onClick={() => setOpen(true)} aria-label={es ? "Abrir asistente IXBAL" : "Open IXBAL assistant"} className="btn-gold flex items-center gap-2 rounded-full shadow-lg" data-testid="assistant-open">
-          <MessageCircle size={18} /> IXBAL
+        <button onClick={() => setOpen(true)} aria-label={es ? "Abrir asistente IXBAL" : "Open IXBAL assistant"} className="group relative flex flex-col items-center" data-testid="assistant-open">
+          <span className="absolute inset-0 -m-1 animate-pulse rounded-full bg-turquoise/20 blur-md" aria-hidden />
+          <span className="relative rounded-full shadow-[0_0_24px_rgba(0,217,208,.45)] transition group-hover:scale-105"><AgentAvatar agent="ixbal" size={64} /></span>
+          <span className="relative mt-0.5 rounded bg-black/70 px-1.5 text-[10px] tracking-widest text-gold-lum">IXBAL</span>
         </button>
       )}
     </div>

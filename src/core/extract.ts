@@ -30,7 +30,7 @@ export function tesseractEngine(): OcrEngine {
   return {
     recognize: async (buf) => {
       const { createWorker } = await import("tesseract.js");
-      worker ??= await createWorker(["spa", "eng"]);
+      worker ??= await createWorker(["spa", "eng"], 1, { langPath: `${process.cwd()}/public/tesseract`, gzip: false, cacheMethod: "none" });
       const { data } = await worker.recognize(buf, {}, { blocks: true, text: true });
       const lines: OcrLine[] = [];
       for (const b of (data as { blocks?: { paragraphs?: { lines?: { text: string; bbox: { x0: number; y0: number; x1: number; y1: number }; confidence: number }[] }[] }[] }).blocks ?? [])

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { UploadPanel } from "@/components/UploadPanel";
+import { ScannerPanel } from "@/components/ScannerPanel";
 import { maxUploadBytes } from "@/core/ingest";
 import { getLang, requireUser } from "@/lib/auth";
 import { DEMO_CASES } from "@/demo/cases";
@@ -27,12 +28,18 @@ export default async function NewReview() {
               </li>
             ))}
           </ul>
+          <h2 className="font-display text-xl text-gold">{es ? "Escáner temporal (cámara y OCR local)" : "Temporary scanner (camera and local OCR)"}</h2>
+          <ScannerPanel mode="transient" />
         </>
       ) : (
         <>
           <p className="max-w-2xl text-silver">Carga un documento para analizarlo antes de firmarlo o presentarlo. Flujo: cargar → procesar → analizar → verificar → resultados.</p>
           {local ? (
-            <UploadPanel maxMb={Math.round(maxUploadBytes() / 1048576)} />
+            <>
+              <UploadPanel maxMb={Math.round(maxUploadBytes() / 1048576)} />
+              <h2 className="font-display text-xl text-gold">{es ? "Cámara y escáner (OCR en su navegador)" : "Camera and scanner (OCR in your browser)"}</h2>
+              <ScannerPanel mode="persist" />
+            </>
           ) : (
             <div role="alert" className="panel border-risk/50 p-5 text-sm text-risk">
               El almacenamiento privado no está disponible en esta sesión. Inicie sesión con una cuenta (no demo) o use el modo local de desarrollo.

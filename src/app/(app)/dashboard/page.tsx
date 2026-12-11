@@ -1,8 +1,11 @@
 import Link from "next/link";
 import {
-  ScanLine, Search, Fingerprint, CalendarClock, Sun, PenSquare, Swords, ShieldCheck, CheckCircle2, AlertTriangle,
+  ScanLine, Search, Fingerprint, CalendarClock, Sun, PenSquare, Swords, CheckCircle2, AlertTriangle,
 } from "lucide-react";
 import { currentUser, getLang } from "@/lib/auth";
+import { ProtectionCenter } from "@/components/ProtectionCenter";
+import { verdictOf } from "@/core/verdict";
+import { canPersist, listAnalysesFor } from "@/store";
 import { DEMO_CASES } from "@/demo/cases";
 import { devBypassAuth, getPublicConfig } from "@/lib/env";
 import { t } from "@/lib/i18n";
@@ -22,6 +25,8 @@ export default async function Dashboard() {
   const es = lang === "es";
   const cfg = getPublicConfig();
   const user = await currentUser();
+  const recent = user ? (await listAnalysesFor(user)).slice(0, 5) : [];
+  const storage = user && canPersist(user) ? (user.devBypass ? "local" : "cloud") : "none";
 
   // Real, observable status — nothing here is simulated.
   const security: { ok: boolean; label: string }[] = [
@@ -31,7 +36,6 @@ export default async function Dashboard() {
   ];
 
   const panels = [
-    { title: t(lang, "recent_docs") },
     { title: t(lang, "pending_findings") },
     { title: t(lang, "critical_dates") },
     { title: t(lang, "agent_activity") },
@@ -39,12 +43,18 @@ export default async function Dashboard() {
 
   return (
     <div className="space-y-8">
-      <section>
-        <h1 className="font-display text-3xl leading-tight gold-text md:text-4xl">{t(lang, "hero_title")}</h1>
-        <p className="mt-3 max-w-2xl text-silver">{t(lang, "hero_sub")}</p>
-        <Link href="/review/new" className="btn-gold mt-6 inline-flex items-center gap-2">
-          <ShieldCheck size={18} aria-hidden /> {t(lang, "hero_cta")}
-        </Link>
+      <ProtectionCenter scanHref={user?.isDemo ? "/review/new" : "/review/new"} storage={storage} />
+      <section className="panel p-5" aria-label="Documentos recientes" data-testid="recent">
+        <h2 className="mb-3 font-display text-lg text-gold-lum">{t(lang, "recent_docs")}</h2>
+        {recent.length === 0 ? <p className="text-sm text-silver/70">{es ? "Aún no hay documentos analizados." : "No analysed documents yet."}</p> : (
+          <ul className="space-y-2 text-sm">
+            {recent.map((a) => { const v = verdictOf(a); return (
+              <li key={a.id}><Link href={`/review/${a.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gold/20 p-2 hover:border-turquoise/60">
+                <span className="truncate">{a.documentName}</span>
+                <span className={`rounded px-2 py-0.5 text-xs ${v.tone === "risk" ? "bg-risk/20 text-risk" : v.tone === "warn" ? "bg-gold/20 text-gold-lum" : v.tone === "info" ? "bg-turquoise/15 text-turquoise" : "bg-valid/15 text-valid"}`}>{v.label}</span>
+              </Link></li>); })}
+          </ul>
+        )}
       </section>
 
       {user?.isDemo && (

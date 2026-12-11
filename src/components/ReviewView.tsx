@@ -37,6 +37,8 @@ function download(name: string, text: string, type = "text/plain;charset=utf-8")
   URL.revokeObjectURL(url);
 }
 
+import { verdictOf } from "@/core/verdict";
+
 export function ReviewView({ analysis, initialDecisions, mode }: Props) {
   const [decisions, setDecisions] = useState<DecisionMap>(initialDecisions);
   const [selected, setSelected] = useState<string | null>(null);
@@ -53,6 +55,7 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
     () => analysis.findings.filter((f) => (!sev.length || sev.includes(f.severity)) && (!st.length || st.some((s) => (s === "verified" ? !isPending(f) : isPending(f)))) ),
     [analysis.findings, sev, st],
   );
+  const verdict = verdictOf({ findings: analysis.findings.map((f) => ({ ...f, approval: decisions[f.id]?.approval ?? f.approval })), references: analysis.references });
   const sel = analysis.findings.find((f) => f.id === selected) ?? null;
   const pageObj = analysis.document.pages.find((p) => p.number === page) ?? analysis.document.pages[0];
 
@@ -94,6 +97,20 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
     const j = await r.json();
     setCorrected({ text: j.text, applied: j.applied, skipped: j.skipped, version: j.version });
   }
+
+  async function downloadCorrected() {
+    setErr(null);
+    let text: string;
+    if (mode === "demo") { const r = applyCorrections(analysis, decisions); setCorrected({ text: r.text, applied: r.applied, skipped: r.skipped }); text = r.text; }
+    else {
+      const r = await fetch(`/api/review/${analysis.id}`, { method: "POST" });
+      if (!r.ok) return setErr("No se pudo generar la versión corregida.");
+      const j = await r.json(); setCorrected({ text: j.text, applied: j.applied, skipped: j.skipped, version: j.version }); text = j.text;
+    }
+    download("documento-corregido.txt", text);
+  }
+  const goErrors = () => { const f = visible[0] ?? analysis.findings[0]; if (f) select(f); document.querySelector('[data-testid="finding-list"]')?.scrollIntoView({ behavior: "smooth", block: "center" }); };
+  const goEvidence = () => { const f = analysis.findings.find((x) => x.evidence.length > 0) ?? analysis.findings[0]; if (f) select(f); setTimeout(() => document.querySelector('[data-testid="finding-detail"]')?.scrollIntoView({ behavior: "smooth", block: "center" }), 50); };
 
   function report() {
     if (mode === "demo") return download("reporte-demo.md", buildReport(analysis, decisions), "text/markdown;charset=utf-8");
@@ -162,6 +179,17 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
 
       {/* RIGHT: status, findings, detail */}
       <section className="space-y-4" aria-label="Resultados">
+        <div className={`panel flex flex-wrap items-center gap-4 p-4 ${verdict.tone === "risk" ? "border-risk/60" : verdict.tone === "ok" ? "border-valid/50" : "border-gold/40"}`} data-testid="verdict">
+          <svg viewBox="0 0 64 64" className="h-16 w-16 shrink-0" aria-hidden><path d="M32 4 L54 13 V32 C54 47 44 56 32 60 C20 56 10 47 10 32 V13 Z" fill="rgba(212,175,55,.12)" stroke={verdict.tone === "risk" ? "#E85D65" : verdict.tone === "ok" ? "#35C88A" : "#D4AF37"} strokeWidth="3" /><path d="M32 16 V46 M22 24 H42 M23 24 L19 35 H27 Z M41 24 L37 35 H45 Z" stroke="#00D9D0" strokeWidth="2.2" fill="none" /></svg>
+          <div className="min-w-0 flex-1"><p className="font-display text-xl text-gold-lum" data-testid="verdict-label">{verdict.label}</p><p className="text-xs text-silver">{verdict.note}</p></div>
+          <div className="flex flex-wrap gap-2 text-xs">
+            <button className="btn-gold px-3 py-2" onClick={goErrors} data-testid="v-errors">VER ERRORES</button>
+            <button className="btn-ghost px-3 py-2" onClick={goEvidence} data-testid="v-evidence">VER EVIDENCIAS</button>
+            <button className="btn-ghost px-3 py-2" onClick={generate} data-testid="v-correct">CORREGIR DOCUMENTO</button>
+            <button className="btn-gold px-3 py-2" onClick={downloadCorrected} data-testid="v-download">DESCARGAR DOCUMENTO CORREGIDO</button>
+            {mode === "server" && <a className="btn-ghost px-3 py-2" href={`/studio?id=${analysis.id}`} data-testid="v-studio">ABRIR EN DOC STUDIO (PDF/DOCX)</a>}
+          </div>
+        </div>
         <div className="panel grid grid-cols-[auto_1fr] gap-4 p-4">
           <div className="grid h-24 w-24 place-items-center rounded-full border-2 border-gold/60 text-center" aria-label={`Índice orientativo de riesgo ${analysis.risk.index} de 100`}>
             <div><p className="font-display text-3xl gold-text">{analysis.risk.index}</p><p className="text-[10px] text-silver/70">/100 orientativo</p></div>

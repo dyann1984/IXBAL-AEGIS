@@ -7,6 +7,7 @@ import type { DecisionMap } from "@/core/corrections";
 import { blocksToHtml, blocksToText, htmlToBlocks, sanitizeHtml, textToBlocks } from "@/studio/blocks";
 import { buildLegalDiff, compareDocs, correctedText, type Seg } from "@/studio/diff";
 import { blocksToDocx, blocksToPdf, PDF_TO_WORD_WARNING, WORD_TO_PDF_WARNING } from "@/studio/export";
+import Link from "next/link";
 import { addNote, addVisualSignature, deletePages, highlight, mergePdfs, pageCount, reorderPages, rotatePages, splitPdf, VISUAL_SIGNATURE_LABEL } from "@/studio/pdfops";
 import { reportBlocks } from "@/studio/report";
 
@@ -156,6 +157,17 @@ export function StudioView({ analyses, current, readOnlyDemo }: Props) {
 
   return (
     <div className="space-y-3" data-testid="studio">
+      {/* quick actions: every Studio capability one click away */}
+      <nav className="panel flex flex-wrap items-center gap-2 p-2 text-sm" aria-label="Acciones de Doc Studio" data-testid="studio-quick">
+        <button className="btn-ghost px-3 py-1" onClick={() => setTab("editor")} data-testid="q-edit">Editar</button>
+        <button className="btn-ghost px-3 py-1" disabled={!!busy} onClick={() => exportAs("docx")} data-testid="q-convert" title="Convierte el contenido a DOCX (o use PDF en la barra)">Convertir</button>
+        <Link className="btn-ghost px-3 py-1" href="/scan" data-testid="q-scan">Escanear</Link>
+        <button className="btn-ghost px-3 py-1" onClick={() => setTab("pdf")} data-testid="q-merge">Unir</button>
+        <button className="btn-ghost px-3 py-1" onClick={() => setTab("pdf")} data-testid="q-split">Dividir</button>
+        <button className="btn-ghost px-3 py-1" onClick={() => setTab("pdf")} data-testid="q-sign">Firmar visualmente</button>
+        <button className="btn-ghost px-3 py-1" onClick={() => setTab("diff")} data-testid="q-fix">Corregir</button>
+        <button className="btn-gold px-3 py-1" onClick={() => setTab("report")} data-testid="q-export">Exportar</button>
+      </nav>
       {/* top toolbar */}
       <div className="panel flex flex-wrap items-center gap-2 p-2" role="toolbar" aria-label="Herramientas">
         <input value={title} onChange={(e) => setTitle(e.target.value)} className="field max-w-xs" aria-label="Título del documento" />
