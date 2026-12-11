@@ -50,3 +50,10 @@ vitest 110 passed/3 skipped; playwright 15 passed/1 skipped; lint 0; tsc clean; 
 - `node scripts/check-prod-routes.mjs`: PASS (19/19 private routes blocked)
 - `npx playwright test -c playwright.demo.config.ts`: PASS (4/4 real Supabase + RLS)
 - `npx playwright test -c playwright.ui.config.ts e2e/mission3.spec.ts e2e/mission4.spec.ts e2e/mission5.spec.ts e2e/visual-obsidian.spec.ts e2e/integration-audit.spec.ts`: PASS (10/10 + 1 skipped opt-in; includes Logout, 9 real agents, ES/EN, Doc Studio PDF/DOCX, CHRONOS `.ics`, mobile/tablet/desktop visual audit)
+
+## OPERATION RESURRECTION (branch `agent/opencode/visual-resurrection`, worktree `L:\IXBAL AEGIS-visual`)
+- `npx tsc --noEmit`: PASS (0 errors)
+- `npm run lint`: PASS (0 errors; vendored `public/tesseract/**` ignored, same as agent/claude/obsidian-visual)
+- `npm run build`: PASS (26 routes, compiled + TypeScript + 23 static pages)
+- Browser (in-app Chromium, localhost:3000, demo session): /dashboard shows protection pills + primary actions (Camara -> /scan?cam=1, Escaner -> /scan, Carga -> /review/new); /scan renders ScannerPanel + ScanRing + camera button; /agents shows 9 agents (IXBAL CORE, X-RAY, KIN, BALAM, CHRONOS, AH TZ'IB, HELIOS, RED TEAM, AEGIS); /studio renders; /review/d0000000-0000-4000-8000-000000000001 renders Resultados (Documento/Resultados tabs + floating IXBAL assistant); / renders pyramid-royal.jpg. All with 0 console errors.
+- Antigravity unsaved royal work protected first in commit `87c7f32` on `agent/antigravity/obsidian-royal` before any edit.
