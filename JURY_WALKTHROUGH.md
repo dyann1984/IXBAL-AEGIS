@@ -27,3 +27,6 @@
 1. Abrir **Doc Studio** (`/studio?id=<id>`): mostrar **Diff Jurídico**, cargar versión corregida y exportar **PDF / DOCX** manteniendo el original intacto.
 2. Abrir **Cronograma** (`/chronos`): mostrar el calendario mensual con fechas documentales provisionales y el botón **Exportar calendario (.ics)**.
 3. Cerrar en **Seguridad AEGIS** (`/security`): mostrar únicamente hechos observables (hashes `SHA-256`, cuota de IA en base de datos, controles SSRF/CSRF y ausencia de contadores falsos).
+
+## 3:00 · Cierre de sesión seguro
+- Hacer clic en **Cerrar sesión** (`data-testid="logout"`) en la barra lateral para validar el cierre real de sesión vía `/api/auth/logout` y retorno a `/login`.

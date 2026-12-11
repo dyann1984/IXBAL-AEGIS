@@ -58,4 +58,8 @@ test("Integration audit: ES/EN switch, all nav links, and 9 agents reflect real 
     await page.waitForURL(new RegExp(`${href.replace("/", "\\/")}$`));
     await expect(page.locator("h1").first()).toBeVisible();
   }
+
+  // 5. Verify Logout button is present and redirects to /login
+  await page.getByTestId("logout").click();
+  await page.waitForURL(/\/login$/);
 });
