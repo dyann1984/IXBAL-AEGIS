@@ -4,15 +4,20 @@
  */
 export function PyramidScene({ className = "" }: { className?: string }) {
   return (
-    <div className={`relative overflow-hidden ${className}`} aria-hidden="true">
+    // Positioning is supplied by the caller (absolute inset-0) so the scene can never
+    // fall back to normal flow and push the auth content out of the first screen.
+    <div className={`overflow-hidden ${className}`} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/images/pyramid-royal.jpg"
         alt=""
         className="h-full w-full object-cover object-center"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/35 to-obsidian/65" />
-      <div className="absolute inset-0 bg-gradient-to-r from-obsidian/45 via-transparent to-obsidian/80" />
+      {/* Cinematic grade: dark floor for contrast, lighter crown so the pyramid reads. */}
+      <div className="absolute inset-0 bg-gradient-to-t from-obsidian/95 via-obsidian/25 to-obsidian/45" />
+      <div className="absolute inset-0 bg-gradient-to-r from-obsidian/40 via-transparent to-obsidian/75" />
+      {/* Warm key light on the pyramid without touching text contrast. */}
+      <div className="absolute inset-0 bg-[radial-gradient(65%_48%_at_52%_28%,rgba(230,196,124,0.16),transparent_72%)]" />
     </div>
   );
 }
