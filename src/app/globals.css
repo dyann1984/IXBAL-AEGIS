@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+:root {
+  --obsidian: #031013;
+  --jade: #061d20;
+  --petrol: #0a292c;
+  --gold: #d4af37;
+  --gold-lum: #f5d477;
+  --silver: #d8dde1;
+  --turquoise: #00d9d0;
+  --warm: #f4f2ec;
+  --risk: #e85d65;
+  --valid: #35c88a;
+}
+
+@theme inline {
+  --color-obsidian: var(--obsidian);
+  --color-jade: var(--jade);
+  --color-petrol: var(--petrol);
+  --color-gold: var(--gold);
+  --color-gold-lum: var(--gold-lum);
+  --color-silver: var(--silver);
+  --color-turquoise: var(--turquoise);
+  --color-warm: var(--warm);
+  --color-risk: var(--risk);
+  --color-valid: var(--valid);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-display: var(--font-cinzel), Georgia, serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: radial-gradient(1200px 700px at 80% -10%, #0a292c 0%, transparent 60%),
+    var(--obsidian);
+  color: var(--warm);
+  font-family: var(--font-sans);
+}
+
+.panel {
+  background: color-mix(in srgb, var(--jade) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent);
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--turquoise) 6%, transparent),
+    0 10px 40px -20px #000;
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, var(--gold-lum), var(--gold));
+  color: var(--obsidian);
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.65rem 1.2rem;
+  transition: filter 0.15s;
+}
+.btn-gold:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-gold:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-ghost {
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  border-radius: 10px;
+  padding: 0.6rem 1rem;
+  color: var(--warm);
+  transition: background 0.15s;
+}
+.btn-ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.field {
+  width: 100%;
+  background: color-mix(in srgb, var(--obsidian) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--silver) 25%, transparent);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  color: var(--warm);
+}
+.field:focus-visible { outline: 2px solid var(--turquoise); outline-offset: 1px; }
+
+:focus-visible { outline: 2px solid var(--turquoise); outline-offset: 2px; }
+
+.gold-text {
+  background: linear-gradient(180deg, var(--gold-lum), var(--gold) 60%, #9c7d1f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.silver-text {
+  background: linear-gradient(180deg, #fff, var(--silver) 55%, #8d959b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
