@@ -1,23 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  /* Obsidian Premium Palette */
+  /* Obsidian Royal Palette */
   --obsidian: #080b10;
-  --deep-black: #10141c;
-  --jade-surface: #141b24;
-  --petrol: #16222d;
+  --deep-black: #0f141c;
+  --jade-surface: #131b24;
+  --petrol: #0d2226;
   --gold: #c6a15b;
-  --gold-lum: #e5c98b;
+  --gold-lum: #f0d796;
   --gold-dim: #8c6f38;
   --jade: #35c6a0;
-  --jade-dim: #1d7a62;
+  --jade-lum: #5ce4c0;
   --ivory: #f5f1e8;
-  --silver: #b8b2a6;
-  --muted: #7c8594;
+  --silver: #c4bfb4;
+  --muted: #828b99;
   --risk: #e85d65;
   --valid: #35c6a0;
 
-  /* Backward-compatible semantic aliases */
+  /* Semantic aliases */
   --turquoise: var(--jade);
   --warm: var(--ivory);
 }
@@ -51,79 +51,70 @@ html {
 body {
   background-color: var(--obsidian);
   background-image:
-    radial-gradient(1000px 600px at 85% -8%, rgba(198, 161, 91, 0.09) 0%, transparent 60%),
-    radial-gradient(900px 550px at 12% 105%, rgba(53, 198, 160, 0.06) 0%, transparent 55%),
-    linear-gradient(180deg, #080b10 0%, #0b0f16 50%, #080b10 100%);
+    radial-gradient(1100px 650px at 82% -8%, rgba(198, 161, 91, 0.11) 0%, transparent 60%),
+    radial-gradient(900px 550px at 10% 105%, rgba(53, 198, 160, 0.08) 0%, transparent 55%),
+    linear-gradient(180deg, #080b10 0%, #0b1017 50%, #080b10 100%);
   color: var(--ivory);
   font-family: var(--font-sans);
   min-height: 100vh;
 }
 
-/* Discreet carved-stone grain overlay */
-.stone-texture {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
-}
-
-/* Controlled Obsidian Glassmorphism */
+/* Controlled Obsidian Glassmorphism with Royal Gold Hairline */
 .panel {
   background: linear-gradient(
     165deg,
-    color-mix(in srgb, var(--deep-black) 88%, transparent) 0%,
-    color-mix(in srgb, var(--obsidian) 92%, transparent) 100%
+    rgba(15, 20, 28, 0.86) 0%,
+    rgba(8, 11, 16, 0.94) 100%
   );
-  border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+  border: 1px solid rgba(198, 161, 91, 0.28);
   border-radius: 16px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow:
-    inset 0 1px 0 0 color-mix(in srgb, var(--ivory) 6%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--jade) 4%, transparent),
-    0 18px 42px -24px rgba(0, 0, 0, 0.85);
+    inset 0 1px 0 rgba(245, 241, 232, 0.08),
+    inset 0 0 0 1px rgba(53, 198, 160, 0.05),
+    0 22px 48px -24px rgba(0, 0, 0, 0.92);
 }
 
-.panel-interactive {
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-.panel-interactive:hover {
-  border-color: color-mix(in srgb, var(--gold) 48%, transparent);
-  box-shadow:
-    inset 0 1px 0 0 color-mix(in srgb, var(--gold-lum) 12%, transparent),
-    0 20px 44px -22px rgba(0, 0, 0, 0.9),
-    0 0 24px -12px rgba(198, 161, 91, 0.18);
-}
-
-/* Bento Card */
 .bento-card {
   background: linear-gradient(
     160deg,
-    rgba(16, 20, 28, 0.86) 0%,
-    rgba(8, 11, 16, 0.94) 100%
+    rgba(15, 20, 28, 0.84) 0%,
+    rgba(8, 11, 16, 0.93) 100%
   );
-  border: 1px solid rgba(198, 161, 91, 0.2);
+  border: 1px solid rgba(198, 161, 91, 0.24);
   border-radius: 18px;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow:
-    inset 0 1px 0 rgba(245, 241, 232, 0.06),
-    0 16px 40px -24px rgba(0, 0, 0, 0.9);
-  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+    inset 0 1px 0 rgba(245, 241, 232, 0.07),
+    0 18px 42px -24px rgba(0, 0, 0, 0.92);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
 }
 .bento-card:hover {
-  border-color: rgba(198, 161, 91, 0.42);
+  border-color: rgba(240, 215, 150, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 215, 150, 0.12),
+    0 22px 46px -22px rgba(0, 0, 0, 0.95),
+    0 0 26px -12px rgba(198, 161, 91, 0.22);
 }
 
 .btn-gold {
-  background: linear-gradient(180deg, var(--gold-lum) 0%, var(--gold) 100%);
-  color: var(--obsidian);
+  background: linear-gradient(180deg, #f3dc9c 0%, #c6a15b 58%, #a6823e 100%);
+  color: #080b10;
   font-weight: 600;
   border-radius: 10px;
   padding: 0.65rem 1.25rem;
-  box-shadow: 0 6px 20px -8px rgba(198, 161, 91, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 8px 24px -8px rgba(198, 161, 91, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
   transition: filter 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
 }
 .btn-gold:hover:not(:disabled) {
-  filter: brightness(1.06);
-  box-shadow: 0 8px 24px -6px rgba(198, 161, 91, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  filter: brightness(1.07);
+  box-shadow:
+    0 10px 28px -6px rgba(240, 215, 150, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 .btn-gold:active:not(:disabled) {
   transform: translateY(1px);
@@ -134,16 +125,16 @@ body {
 }
 
 .btn-ghost {
-  border: 1px solid color-mix(in srgb, var(--gold) 36%, transparent);
-  background: rgba(16, 20, 28, 0.5);
+  border: 1px solid rgba(198, 161, 91, 0.38);
+  background: rgba(15, 20, 28, 0.58);
   border-radius: 10px;
   padding: 0.6rem 1.05rem;
   color: var(--ivory);
   transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 .btn-ghost:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--gold) 12%, transparent);
-  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: rgba(198, 161, 91, 0.14);
+  border-color: rgba(240, 215, 150, 0.65);
 }
 .btn-ghost:disabled {
   opacity: 0.45;
@@ -152,8 +143,8 @@ body {
 
 .field {
   width: 100%;
-  background: rgba(8, 11, 16, 0.8);
-  border: 1px solid rgba(184, 178, 166, 0.22);
+  background: rgba(8, 11, 16, 0.85);
+  border: 1px solid rgba(198, 161, 91, 0.24);
   border-radius: 10px;
   padding: 0.65rem 0.9rem;
   color: var(--ivory);
@@ -176,14 +167,14 @@ body {
 }
 
 .gold-text {
-  background: linear-gradient(180deg, #f3dfb0 0%, var(--gold) 58%, #967437 100%);
+  background: linear-gradient(180deg, #fff2c6 0%, #e5c98b 38%, #c6a15b 72%, #916f31 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .silver-text {
-  background: linear-gradient(180deg, #ffffff 0%, var(--ivory) 55%, #a8a296 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #e7eaee 50%, #9ca3af 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -195,14 +186,14 @@ body {
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(8, 11, 16, 0.6);
+  background: rgba(8, 11, 16, 0.65);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(198, 161, 91, 0.25);
+  background: rgba(198, 161, 91, 0.28);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(198, 161, 91, 0.45);
+  background: rgba(198, 161, 91, 0.48);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
-import { CornerOrnament } from "./PyramidScene";
+import { CornerOrnament, ObsidianBackdrop } from "./PyramidScene";
 import { LangSwitch } from "./LangSwitch";
 import { FloatingAssistant } from "./FloatingAssistant";
 import { LogoutButton } from "./LogoutButton";
@@ -23,27 +23,29 @@ export function AppShell({
   const es = lang === "es";
   return (
     <div className="relative flex min-h-screen bg-obsidian">
-      {/* Desktop Obsidian Sidebar (chatbot is NOT placed here) */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-gold/15 bg-deep/90 p-4 backdrop-blur-md md:flex">
+      <ObsidianBackdrop />
+
+      {/* Desktop Royal Obsidian Sidebar */}
+      <aside className="relative z-20 hidden w-64 shrink-0 flex-col border-r border-gold/20 bg-deep/90 p-4 backdrop-blur-md md:flex">
         <Link
           href="/dashboard"
           aria-label="IXBAL AEGIS"
-          className="mb-6 rounded-xl border border-gold/15 bg-obsidian/50 p-2.5 transition hover:border-gold/35"
+          className="mb-6 rounded-xl border border-gold/20 bg-obsidian/70 p-2.5 transition hover:border-gold/45"
         >
           <Logo variant="compact" className="h-12 w-full" />
         </Link>
 
-        <nav aria-label="Principal" className="flex flex-1 flex-col gap-1">
+        <nav aria-label="Principal" className="flex flex-1 flex-col gap-1.5">
           <NavLinks lang={lang} />
         </nav>
 
-        <div className="space-y-3 border-t border-gold/15 pt-4 text-xs text-silver">
+        <div className="space-y-3 border-t border-gold/20 pt-4 text-xs text-silver">
           <div className="flex items-center justify-between">
             <span className="text-[11px] uppercase tracking-wider text-muted">{t(lang, "language")}</span>
             <LangSwitch lang={lang} label={t(lang, "language")} />
           </div>
           {email && (
-            <div className="rounded-lg border border-gold/15 bg-obsidian/60 px-2.5 py-2">
+            <div className="rounded-lg border border-gold/20 bg-obsidian/70 px-2.5 py-2">
               <p className="text-[10px] uppercase tracking-wider text-muted">
                 {es ? "Sesión activa" : "Active session"}
               </p>
@@ -55,12 +57,12 @@ export function AppShell({
       </aside>
 
       {/* Main Content Area */}
-      <div className="relative flex min-w-0 flex-1 flex-col overflow-x-hidden">
-        <CornerOrnament className="pointer-events-none absolute right-0 top-0 h-28 w-28 rotate-90 opacity-60" />
-        <CornerOrnament className="pointer-events-none absolute bottom-0 left-0 h-28 w-28 -rotate-90 opacity-40" />
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col overflow-x-hidden">
+        <CornerOrnament className="pointer-events-none absolute right-0 top-0 h-24 w-24 rotate-90 opacity-65" />
+        <CornerOrnament className="pointer-events-none absolute bottom-0 left-0 h-24 w-24 -rotate-90 opacity-50" />
 
         {/* Mobile / Tablet Header */}
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-gold/15 bg-deep/95 px-3 py-2.5 backdrop-blur-md md:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-gold/20 bg-deep/95 px-3 py-2.5 backdrop-blur-md md:hidden">
           <Link href="/dashboard" aria-label="IXBAL AEGIS" className="shrink-0">
             <Logo variant="compact" className="h-9 w-36" />
           </Link>
@@ -95,7 +97,7 @@ export function AppShell({
           {children}
         </main>
 
-        <footer className="relative z-10 border-t border-gold/10 px-5 py-4 text-xs text-muted md:px-8">
+        <footer className="relative z-10 border-t border-gold/15 px-5 py-4 text-xs text-muted md:px-8">
           {t(lang, "disclaimer")}
         </footer>
       </div>

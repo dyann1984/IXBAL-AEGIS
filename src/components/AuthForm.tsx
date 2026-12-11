@@ -90,6 +90,8 @@ export function AuthForm({ mode, lang, supabaseUrl, supabaseAnonKey, googleEnabl
     });
   }
 
+  const hasOAuth = googleEnabled || microsoftEnabled;
+
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       {!configured && (
@@ -169,18 +171,26 @@ export function AuthForm({ mode, lang, supabaseUrl, supabaseAnonKey, googleEnabl
 
       {msg && <p role="status" className="rounded-lg border border-gold/30 bg-gold/10 px-3 py-2 text-xs text-gold-lum">{msg}</p>}
 
-      <div className="flex items-center gap-3 pt-1 text-[11px] uppercase tracking-wider text-muted">
-        <span className="h-px flex-1 bg-gold/15" />OAuth<span className="h-px flex-1 bg-gold/15" />
-      </div>
-
-      <div className="grid grid-cols-2 gap-2 text-xs">
-        <button type="button" className="btn-ghost truncate px-3 py-2" disabled={!googleEnabled} onClick={() => oauth("google")}>
-          Google{!googleEnabled && <span className="ml-1 text-[10px] text-muted">({d.provider_off})</span>}
-        </button>
-        <button type="button" className="btn-ghost truncate px-3 py-2" disabled={!microsoftEnabled} onClick={() => oauth("azure")}>
-          Microsoft{!microsoftEnabled && <span className="ml-1 text-[10px] text-muted">({d.provider_off})</span>}
-        </button>
-      </div>
+      {/* Only show OAuth providers that are actually configured */}
+      {hasOAuth && (
+        <>
+          <div className="flex items-center gap-3 pt-1 text-[11px] uppercase tracking-wider text-muted">
+            <span className="h-px flex-1 bg-gold/15" />OAuth<span className="h-px flex-1 bg-gold/15" />
+          </div>
+          <div className={`grid gap-2 text-xs ${googleEnabled && microsoftEnabled ? "grid-cols-2" : "grid-cols-1"}`}>
+            {googleEnabled && (
+              <button type="button" className="btn-ghost truncate px-3 py-2" onClick={() => oauth("google")}>
+                {d.google}
+              </button>
+            )}
+            {microsoftEnabled && (
+              <button type="button" className="btn-ghost truncate px-3 py-2" onClick={() => oauth("azure")}>
+                {d.microsoft}
+              </button>
+            )}
+          </div>
+        </>
+      )}
 
       <p className="pt-1 text-center text-xs text-silver">
         {mode === "login" ? (
