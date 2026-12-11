@@ -37,8 +37,11 @@ export function FloatingAssistant({ lang: initial }: { lang: "es" | "en" }) {
     if (!q.trim() || !analysisId || busy) return;
     setMsgs((m) => [...m, { role: "user", text: q }]); setText(""); setBusy(true);
     try {
-      const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ analysisId, message: q, lang, useModel }) });
-      const j = await r.json();
+      const ask = (m: boolean) => fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ analysisId, message: q, lang, useModel: m }) });
+      let r = await ask(useModel);
+      let j = await r.json();
+      // Daily model quota reached: answer deterministically from the findings instead of failing (no simulated AI).
+      if (r.status === 429 && j.code === "AI_QUOTA") { r = await ask(false); j = await r.json(); if (r.ok) j.note = es ? "Límite diario del modelo alcanzado: respuesta determinista basada en los hallazgos." : "Daily model limit reached: deterministic answer based on the findings."; }
       if (!r.ok) throw new Error(j.error ?? "error");
       const meta = j.engine === "model" ? `${j.provider} · ${j.model}` : es ? "sin modelo (determinista)" : "no model (deterministic)";
       setMsgs((m) => [...m, { role: "assistant", text: j.answer + (j.note ? `\n\n(${j.note})` : ""), meta: j.abstained ? (es ? "abstención · " : "abstained · ") + meta : meta, cites: j.citations }]);

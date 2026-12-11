@@ -61,7 +61,7 @@ export function AgentAvatar({ agent, size = 64, className }: { agent: AgentKey; 
       </defs>
       <circle cx="36" cy="36" r="35" fill="#031013" stroke={`url(#${id}-r)`} strokeWidth="2.6" /><circle cx="36" cy="36" r="33" fill={`url(#${id})`} /><circle cx="36" cy="36" r="31.5" fill="none" stroke="#00D9D0" strokeOpacity=".35" strokeWidth=".8" />
       <circle cx="36" cy="36" r="30" fill="none" stroke={m.hue2} strokeOpacity=".45" strokeDasharray="2 4" />
-      <g stroke={m.hue2} strokeOpacity=".55" strokeWidth="1">{Array.from({ length: 24 }, (_, i) => { const a = (i * 15 * Math.PI) / 180; return <path key={i} d={`M${36 + Math.cos(a) * 29} ${36 + Math.sin(a) * 29} L${36 + Math.cos(a) * 31} ${36 + Math.sin(a) * 31}`} />; })}</g>
+      <g stroke={m.hue2} strokeOpacity=".55" strokeWidth="1">{Array.from({ length: 24 }, (_, i) => { const a = (i * 15 * Math.PI) / 180; return <path key={i} d={`M${(36 + Math.cos(a) * 29).toFixed(2)} ${(36 + Math.sin(a) * 29).toFixed(2)} L${(36 + Math.cos(a) * 31).toFixed(2)} ${(36 + Math.sin(a) * 31).toFixed(2)}`} />; })}</g>
       <g transform="translate(4 4)" style={{ color: m.hue, filter: `drop-shadow(0 0 2.5px ${m.hue}99)` }}>{GLYPH[agent]}</g>
     </svg>
   );

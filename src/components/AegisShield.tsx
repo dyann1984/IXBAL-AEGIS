@@ -1,7 +1,7 @@
 /** Central AEGIS shield with turquoise scan rings. Rings rotate ONLY while a real check runs (`busy`); idle state is static. */
 export function AegisShield({ busy, state, className }: { busy: boolean; state: "idle" | "ok" | "warn"; className?: string }) {
   const tone = state === "ok" ? "#35C88A" : state === "warn" ? "#E85D65" : "#00D9D0";
-  const ticks = Array.from({ length: 60 }, (_, i) => { const a = (i * 6 * Math.PI) / 180; const l = i % 5 === 0 ? 10 : 5; return `M${200 + Math.cos(a) * 176} ${200 + Math.sin(a) * 176} L${200 + Math.cos(a) * (176 + l)} ${200 + Math.sin(a) * (176 + l)}`; }).join(" ");
+  const ticks = Array.from({ length: 60 }, (_, i) => { const a = (i * 6 * Math.PI) / 180; const l = i % 5 === 0 ? 10 : 5; const f = (v: number) => v.toFixed(2); return `M${f(200 + Math.cos(a) * 176)} ${f(200 + Math.sin(a) * 176)} L${f(200 + Math.cos(a) * (176 + l))} ${f(200 + Math.sin(a) * (176 + l))}`; }).join(" ");
   return (
     <svg viewBox="0 0 400 400" className={className} role="img" aria-label={state === "ok" ? "Escudo AEGIS: comprobaciones superadas" : state === "warn" ? "Escudo AEGIS: hay componentes sin disponibilidad" : "Escudo AEGIS en reposo"} data-testid="aegis-shield">
       <defs>
