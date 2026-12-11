@@ -33,15 +33,18 @@ export function NavLinks({ lang, compact }: { lang: Lang; compact?: boolean }) {
             aria-current={active ? "page" : undefined}
             className={
               compact
-                ? "p-2 text-silver"
-                : `flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition ${
+                ? `rounded-lg p-2 transition ${
+                    active ? "bg-gold/15 text-gold-lum" : "text-silver hover:text-ivory"
+                  }`
+                : `flex items-center gap-3 rounded-xl border px-3 py-2.5 text-sm transition ${
                     active
-                      ? "border-gold/40 bg-gold/10 text-gold-lum"
-                      : "border-transparent text-silver hover:bg-white/5"
+                      ? "border-gold/40 bg-gradient-to-r from-gold/15 to-transparent text-gold-lum shadow-[inset_2px_0_0_#C6A15B]"
+                      : "border-transparent text-silver hover:border-gold/15 hover:bg-white/[0.03] hover:text-ivory"
                   }`
             }
           >
-            <Icon size={18} aria-hidden /> {compact ? null : label}
+            <Icon size={17} className={active ? "text-gold-lum" : "text-silver/80"} aria-hidden />
+            {compact ? null : label}
           </Link>
         );
       })}

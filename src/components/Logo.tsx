@@ -2,15 +2,28 @@ import { useId } from "react";
 
 type Variant = "horizontal" | "compact" | "isotype" | "mono";
 
-/** Balance of justice, used as the initial "A" of AEGIS and as the isotype. */
+/**
+ * Balance of justice integrated as the architectural "A" of AEGIS and as standalone isotype.
+ * Crafted in antique gold (#C6A15B) with a jade (#35C6A0) fulcrum jewel.
+ */
 function Scale({ stroke, glow }: { stroke: string; glow?: string }) {
   return (
-    <g fill="none" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <g fill="none" stroke={stroke} strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      {/* Pyramid-inspired A-frame */}
       <path d="M20 4 L6 38 M20 4 L34 38" />
-      <path d="M12.5 24 H27.5" />
-      <path d="M20 4 V9" />
-      <path d="M3 29 H15 L9 36 Z M25 29 H37 L31 36 Z" strokeWidth="1.6" />
-      {glow ? <circle cx="20" cy="15" r="2" fill={glow} stroke="none" /> : null}
+      {/* Balance beam */}
+      <path d="M10.5 23.5 H29.5" />
+      {/* Crown pillar */}
+      <path d="M20 4 V10" />
+      {/* Suspended justice pans */}
+      <path d="M4 29 H15 L9.5 36 Z M25 29 H36 L30.5 36 Z" strokeWidth="1.5" />
+      {/* Jade fulcrum */}
+      {glow ? (
+        <>
+          <circle cx="20" cy="15.5" r="3.4" fill={glow} fillOpacity="0.22" stroke="none" />
+          <circle cx="20" cy="15.5" r="2" fill={glow} stroke="none" />
+        </>
+      ) : null}
     </g>
   );
 }
@@ -26,25 +39,25 @@ export function Logo({
 }) {
   const id = useId().replace(/:/g, "");
   const mono = variant === "mono";
-  const silver = mono ? "currentColor" : `url(#s${id})`;
+  const ivory = mono ? "currentColor" : `url(#i${id})`;
   const gold = mono ? "currentColor" : `url(#g${id})`;
-  const glow = mono ? undefined : "#00D9D0";
+  const glow = mono ? undefined : "#35C6A0";
 
   const defs = (
     <defs>
-      <linearGradient id={`s${id}`} x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id={`i${id}`} x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="#FFFFFF" />
-        <stop offset=".55" stopColor="#D8DDE1" />
-        <stop offset="1" stopColor="#8D959B" />
+        <stop offset=".55" stopColor="#F5F1E8" />
+        <stop offset="1" stopColor="#B8B2A6" />
       </linearGradient>
       <linearGradient id={`g${id}`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#F5D477" />
-        <stop offset=".6" stopColor="#D4AF37" />
-        <stop offset="1" stopColor="#9C7D1F" />
+        <stop offset="0" stopColor="#E5C98B" />
+        <stop offset=".55" stopColor="#C6A15B" />
+        <stop offset="1" stopColor="#8C6F38" />
       </linearGradient>
       <radialGradient id={`t${id}`}>
-        <stop offset="0" stopColor="#00D9D0" stopOpacity=".9" />
-        <stop offset="1" stopColor="#00D9D0" stopOpacity="0" />
+        <stop offset="0" stopColor="#35C6A0" stopOpacity=".8" />
+        <stop offset="1" stopColor="#35C6A0" stopOpacity="0" />
       </radialGradient>
     </defs>
   );
@@ -59,43 +72,43 @@ export function Logo({
   }
 
   const compact = variant === "compact";
-  const w = compact ? 210 : 360;
+  const w = compact ? 220 : 370;
   return (
-    <svg viewBox={`0 0 ${w} 70`} className={className} role="img" aria-label={title}>
+    <svg viewBox={`0 0 ${w} 74`} className={className} role="img" aria-label={title}>
       {defs}
-      {!mono && <ellipse cx={w / 2} cy="30" rx={w / 3} ry="14" fill={`url(#t${id})`} opacity=".35" />}
+      {!mono && <ellipse cx={w / 2} cy="30" rx={w / 3} ry="15" fill={`url(#t${id})`} opacity=".28" />}
       <text
         x={w / 2}
         y="30"
         textAnchor="middle"
         fontFamily="var(--font-display), Georgia, serif"
         fontWeight="700"
-        fontSize={compact ? 26 : 34}
-        letterSpacing="6"
-        fill={silver}
+        fontSize={compact ? 25 : 34}
+        letterSpacing="6.5"
+        fill={ivory}
       >
         IXBAL
       </text>
-      {/* AEGIS: the A is the scale glyph, rest is text */}
-      <g transform={`translate(${w / 2 - (compact ? 62 : 82)} 36) scale(${compact ? 0.62 : 0.78})`}>
+      {/* AEGIS: the A is the scale of justice */}
+      <g transform={`translate(${w / 2 - (compact ? 64 : 84)} 37) scale(${compact ? 0.62 : 0.78})`}>
         <Scale stroke={gold} glow={glow} />
       </g>
       <text
-        x={w / 2 - (compact ? 34 : 50)}
-        y={compact ? 64 : 65}
+        x={w / 2 - (compact ? 35 : 51)}
+        y={compact ? 65 : 67}
         fontFamily="var(--font-display), Georgia, serif"
         fontWeight="700"
         fontSize={compact ? 22 : 30}
-        letterSpacing="5"
+        letterSpacing="5.5"
         fill={gold}
       >
         EGIS
       </text>
       <path
-        d={`M${w * 0.12} 69 H${w * 0.88}`}
-        stroke={mono ? "currentColor" : "#D4AF37"}
-        strokeWidth="1.5"
-        opacity=".8"
+        d={`M${w * 0.14} 72 H${w * 0.86}`}
+        stroke={mono ? "currentColor" : "#C6A15B"}
+        strokeWidth="1.2"
+        opacity=".65"
       />
     </svg>
   );

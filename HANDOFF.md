@@ -14,3 +14,8 @@ Env knobs: AEGIS_OLLAMA_MODEL, AEGIS_AI_TIMEOUT_MS (per inference, default 42000
 Ollama never blocks CORE: deterministic agents run first/in parallel; a model timeout/failure yields deterministic findings plus an explicit fallback notice (mode shown as DETERMINISTA).
 Coordination: a parallel session owns src/demo, src/store/index.ts, demo auth (jury). It already wired /api/chat to consumeAiQuota. Do not edit those; re-read before editing shared files.
 Next (time attack): Doc Studio (Word->PDF, PDF edit, export), Vercel deploy prep (Supabase persistence for normal users is NOT implemented; analyze route returns 503 without local mode), visual audit vs reference images (user must provide them), run `scripts/validate-supabase.mjs` with a TEST project, reduce AI latency (smaller prompts / GPU), nonce CSP.
+
+## MISSION UI 001 handoff (branch `agent/antigravity/premium-ui` in `L:\IXBAL AEGIS-design`)
+- Isolated UI/UX redesign on `agent/antigravity/premium-ui` from `f0071c6`. Main repo `L:\IXBAL AEGIS` and other agent branches untouched.
+- Implemented Obsidian Premium palette (`#080B10`, `#10141C`, `#C6A15B`, `#35C6A0`, `#F5F1E8`), self-hosted `Cinzel` / `Geist` / `Geist Mono` fonts, Mesoamerican pyramid backdrop, reusable Bento/RiskGauge/AgentCard primitives, redesigned Landing/Login, Bento Command Center, Agents Center, Documents, Upload, Review, Chronos, Studio, Security, and bottom-right Floating Assistant.
+- Not merged; awaiting authorization before merging into target branch.

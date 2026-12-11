@@ -23,3 +23,10 @@ MISSION 001 results (earlier): 6 unit tests passed; build passed.
 - Benchmark A (deterministic, corpus v2, 36 docs / 122 keys, observed): P 0.971, R 0.828, F1 0.894, FP 3, FN 21 (dev F1 0.893, held-out eval F1 0.895). Misses: 12 term-date-mismatch (phrase "plazo sera de" not recognised: engine limitation) and 9 CCF-9999 citations (offline KIN cannot verify known laws; HELIOS can). Corpus v1 (names with repeated surnames) gave 12 extra repeated-word FPs: generator artifact, fixed and disclosed (eval/results/A-deterministic-corpus-v1.json kept).
 - Benchmark B/C: a 3-document run exceeded ~17 min with no output and was cancelled (only that process). A reduced C run (1 doc, 150 s inference timeout, 1 audit) is in eval/results/*partial*.json if it finished. No claim of B/C superiority is made.
 - NOT run: Claude/Gemini adapters against real APIs (no keys); Supabase RLS validation (no service-role credentials; script ready, exits BLOCKED); visual comparison with reference images (never delivered); Vercel deployment.
+
+## MISSION UI 001 (Obsidian Premium Experience — branch `agent/antigravity/premium-ui`)
+- `npm run typecheck` (`tsc --noEmit`): PASS (0 errors)
+- `npm run lint` (`eslint`): PASS (0 errors, 0 warnings)
+- `npm test` (`vitest run`): PASS (10 passed, 2 skipped live tests; 92 passed, 3 skipped)
+- `npm run build` (`next build` 16.5.1 Turbopack): PASS (17/17 static/dynamic routes compiled)
+- `npx playwright test -c playwright.ui.config.ts e2e/visual-obsidian.spec.ts`: PASS (desktop 1440x900, tablet 768x1024, mobile 390x844 — 0 horizontal overflow; screenshots saved in `docs/screenshots/ui-001-*.png`)

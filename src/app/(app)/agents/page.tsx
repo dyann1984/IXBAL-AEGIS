@@ -1,59 +1,177 @@
-import { ArrowRight } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { ArrowRight, Cpu } from "lucide-react";
+import { getLang, requireUser } from "@/lib/auth";
 import { listAnalysesFor } from "@/store";
+import { AgentCard, type AgentSpec } from "@/components/ui/AgentCard";
+import { FadeIn, StaggerGrid, StaggerItem } from "@/components/ui/MotionPrimitives";
 
-const CATALOG = [
-  { id: "ixbal-core", name: "IXBAL CORE", role: "Orquestador: clasifica, selecciona agentes, consolida y calcula el índice", hue: "#D4AF37" },
-  { id: "xray", name: "X-RAY", role: "Contradicciones, numeración, campos incompletos, referencias cruzadas", hue: "#00D9D0" },
-  { id: "kin", name: "KIN", role: "Referencias legales y jurisdicción (sin consulta oficial aún)", hue: "#F5D477" },
-  { id: "balam", name: "BALAM", role: "Indicadores de riesgo contractual (no confirma fraude)", hue: "#E85D65" },
-  { id: "chronos", name: "CHRONOS", role: "Fechas, cronología y contradicciones temporales (preliminar)", hue: "#35C88A" },
-  { id: "ahtzib", name: "AH TZ’IB", role: "Concordancia y ortografía mecánica, sin alterar hechos", hue: "#D8DDE1" },
-  { id: "helios", name: "HELIOS", role: "Contrato de verificación de evidencias; recuperación léxica lista, híbrida pendiente", hue: "#F5D477" },
-  { id: "redteam", name: "RED TEAM", role: "Auditoría independiente: puede degradar o rechazar hallazgos", hue: "#E85D65" },
-  { id: "aegis", name: "AEGIS", role: "Seguridad del contenido: detecta instrucciones dirigidas a IA", hue: "#00D9D0" },
+const CATALOG: AgentSpec[] = [
+  {
+    id: "ixbal-core",
+    name: "IXBAL CORE",
+    specialty: { es: "Orquestación", en: "Orchestration" },
+    role: {
+      es: "Clasifica el documento, selecciona agentes, consolida hallazgos y calcula el índice orientativo.",
+      en: "Classifies the document, dispatches agents, consolidates findings and computes the indicative index.",
+    },
+    hue: "#C6A15B",
+  },
+  {
+    id: "xray",
+    name: "X-RAY",
+    specialty: { es: "Estructura y lógica", en: "Structure & logic" },
+    role: {
+      es: "Detecta contradicciones, numeración rota, campos incompletos y referencias cruzadas.",
+      en: "Detects contradictions, broken numbering, incomplete fields and cross-references.",
+    },
+    hue: "#35C6A0",
+  },
+  {
+    id: "kin",
+    name: "KIN",
+    specialty: { es: "Marco normativo", en: "Statutory refs" },
+    role: {
+      es: "Identifica citas legales y jurisdicción; enlaza con HELIOS cuando se consultan fuentes oficiales.",
+      en: "Identifies legal citations and jurisdiction; pairs with HELIOS when official sources are queried.",
+    },
+    hue: "#E5C98B",
+  },
+  {
+    id: "balam",
+    name: "BALAM",
+    specialty: { es: "Riesgo contractual", en: "Contractual risk" },
+    role: {
+      es: "Señala indicadores de riesgo o desequilibrio contractual (no confirma fraude ni invalidez).",
+      en: "Flags contractual risk or imbalance indicators (does not confirm fraud or invalidity).",
+    },
+    hue: "#E85D65",
+  },
+  {
+    id: "chronos",
+    name: "CHRONOS",
+    specialty: { es: "Cronología forense", en: "Forensic timeline" },
+    role: {
+      es: "Extrae fechas, ordena eventos y detecta contradicciones temporales (lectura preliminar).",
+      en: "Extracts dates, orders events and detects temporal contradictions (preliminary reading).",
+    },
+    hue: "#35C6A0",
+  },
+  {
+    id: "ahtzib",
+    name: "AH TZ’IB",
+    specialty: { es: "Concordancia y estilo", en: "Agreement & style" },
+    role: {
+      es: "Revisa concordancia y ortografía mecánica sin alterar hechos ni obligaciones.",
+      en: "Checks grammatical agreement and mechanical spelling without altering facts or obligations.",
+    },
+    hue: "#F5F1E8",
+  },
+  {
+    id: "helios",
+    name: "HELIOS",
+    specialty: { es: "Verificación oficial", en: "Official evidence" },
+    role: {
+      es: "Recupera evidencia en fuentes oficiales permitidas mediante fetch SSRF-safe y trazabilidad.",
+      en: "Retrieves evidence from allowlisted official sources via SSRF-safe fetch with provenance.",
+    },
+    hue: "#E5C98B",
+  },
+  {
+    id: "redteam",
+    name: "RED TEAM",
+    specialty: { es: "Auditoría adversarial", en: "Adversarial audit" },
+    role: {
+      es: "Audita hallazgos de forma independiente: puede degradar, objetar o rechazar falsos positivos.",
+      en: "Independently audits findings: may downgrade, dissent on or reject false positives.",
+    },
+    hue: "#E85D65",
+  },
+  {
+    id: "aegis",
+    name: "AEGIS",
+    specialty: { es: "Seguridad documental", en: "Document security" },
+    role: {
+      es: "Detecta intentos de inyección de instrucciones dirigidas a IA dentro de documentos no confiables.",
+      en: "Detects prompt-injection attempts embedded inside untrusted document text.",
+    },
+    hue: "#35C6A0",
+  },
 ];
+
+const PIPELINE_STEPS = {
+  es: [
+    "Documento (no confiable)",
+    "IXBAL CORE",
+    "6 Agentes en paralelo",
+    "HELIOS",
+    "RED TEAM",
+    "Revisión humana",
+  ],
+  en: [
+    "Document (untrusted)",
+    "IXBAL CORE",
+    "6 Agents in parallel",
+    "HELIOS",
+    "RED TEAM",
+    "Human review",
+  ],
+};
 
 export default async function Agents() {
   const user = await requireUser();
+  const lang = await getLang();
+  const es = lang === "es";
   const analyses = await listAnalysesFor(user);
-  const runs = analyses.flatMap((a) => a.runs.map((r) => ({ ...r, at: r.startedAt })));
+  const runs = analyses.flatMap((a) => a.runs);
+
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl gold-text">Agentes IXBAL</h1>
-      <p className="max-w-2xl text-sm text-silver">Estados calculados a partir de las ejecuciones reales almacenadas ({analyses.length} análisis). No se muestra actividad simulada. Todos los agentes de esta versión son deterministas: no hay modelos de IA conectados.</p>
+      <FadeIn>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.22em] text-jade">
+              {es ? "Arquitectura Multiagente" : "Multi-Agent Architecture"}
+            </p>
+            <h1 className="mt-1 font-display text-3xl gold-text">
+              {es ? "Agentes IXBAL" : "IXBAL Agents"}
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm text-silver">
+              {es
+                ? `Estados calculados únicamente a partir de las ejecuciones reales almacenadas (${analyses.length} análisis). No se muestra actividad simulada.`
+                : `States computed strictly from stored real runs (${analyses.length} analyses). No simulated activity is shown.`}
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-gold/25 bg-deep/80 px-3 py-1.5 text-xs text-gold-lum">
+            <Cpu size={14} className="text-jade" aria-hidden />
+            {es ? "9 agentes especializados" : "9 specialized agents"}
+          </span>
+        </div>
+      </FadeIn>
 
-      <div className="panel flex flex-wrap items-center gap-2 p-4 text-xs" aria-label="Flujo de comunicación">
-        {["Documento (no confiable)", "IXBAL CORE", "X-RAY · CHRONOS · KIN · BALAM · AH TZ’IB · AEGIS (en paralelo)", "HELIOS", "RED TEAM", "Revisión humana"].map((s, i, arr) => (
-          <span key={s} className="flex items-center gap-2"><span className="rounded border border-gold/40 px-2 py-1">{s}</span>{i < arr.length - 1 && <ArrowRight size={14} className="text-turquoise" aria-hidden />}</span>
+      {/* Pipeline Flow */}
+      <div
+        className="bento-card flex flex-wrap items-center gap-2 p-4 text-xs"
+        aria-label={es ? "Flujo de comunicación" : "Communication pipeline"}
+      >
+        {PIPELINE_STEPS[lang].map((step, i, arr) => (
+          <span key={step} className="flex items-center gap-2">
+            <span className="rounded-lg border border-gold/30 bg-obsidian/70 px-2.5 py-1 text-ivory">
+              {step}
+            </span>
+            {i < arr.length - 1 && (
+              <ArrowRight size={14} className="text-jade" aria-hidden />
+            )}
+          </span>
         ))}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {CATALOG.map((c) => {
-          const mine = runs.filter((r) => r.agent === c.id);
-          const done = mine.filter((r) => r.status === "completed");
-          const errors = mine.filter((r) => ["failed", "timeout", "cancelled"].includes(r.status));
-          const last = mine.map((r) => r.at).sort().at(-1);
-          const avg = done.length ? Math.round(done.reduce((s, r) => s + r.durationMs, 0) / done.length) : null;
-          return (
-            <article key={c.id} className="panel p-4 text-sm" data-testid={`agent-${c.id}`}>
-              <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-lg border font-display text-xs" style={{ borderColor: c.hue, color: c.hue }}>{c.name.slice(0, 2)}</span>
-                <div><h2 className="font-display text-lg text-gold-lum">{c.name}</h2><p className="text-[11px] text-silver/60">{mine.length ? "activo en ejecuciones previas" : "sin ejecuciones registradas"}</p></div>
-              </div>
-              <p className="mt-2 text-xs text-silver">{c.role}</p>
-              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-silver/80">
-                <dt>Tareas completadas</dt><dd>{done.length}</dd>
-                <dt>Hallazgos emitidos</dt><dd>{mine.reduce((s, r) => s + r.findings, 0)}</dd>
-                <dt>Duración media</dt><dd>{avg === null ? "—" : `${avg} ms`}</dd>
-                <dt>Errores observados</dt><dd>{errors.length}</dd>
-                <dt>Última actividad</dt><dd>{last ? new Date(last).toLocaleString("es-MX") : "—"}</dd>
-              </dl>
-            </article>
-          );
-        })}
-      </div>
+      {/* Agents Grid */}
+      <StaggerGrid className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {CATALOG.map((spec) => (
+          <StaggerItem key={spec.id} className="flex">
+            <AgentCard spec={spec} runs={runs} lang={lang} />
+          </StaggerItem>
+        ))}
+      </StaggerGrid>
     </div>
   );
 }

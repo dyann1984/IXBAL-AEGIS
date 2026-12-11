@@ -8,3 +8,9 @@
 4. DOCX/PDF export of corrected version; scanned-PDF OCR (render pages).
 5. Missing rules found by eval (delivery-before-execution); grow corpus; nonce-based CSP; shared rate limiter.
 6. Visual audit against the reference images.
+
+## Done (UI 001 — Obsidian Premium Experience)
+- Design system (`DESIGN_SYSTEM.md`, `globals.css`, self-hosted `Cinzel`/`Geist`/`Geist Mono` in `src/app/fonts/`)
+- Visual assets (`Logo.tsx` with Balance of Justice, `PyramidScene.tsx`) & UI primitives (`BentoCard`, `RiskGauge`, `AgentCard`, `MotionPrimitives`)
+- Redesigned `/`, `/login`, `/register`, `/dashboard`, `/agents`, `/documents`, `/review/new`, `/review/[id]`, `/chronos`, `/studio`, `/security`, and `FloatingAssistant`
+- Visual & responsive Playwright audit (`e2e/visual-obsidian.spec.ts`) + screenshots (`docs/screenshots/ui-001-*.png`)
