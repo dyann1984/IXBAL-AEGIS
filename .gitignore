@@ -46,3 +46,6 @@ next-env.d.ts
 .aegis-local/
 test-results/
 playwright-report/
+.aegis-cache/
+test-results-demo/
+.next-demo/

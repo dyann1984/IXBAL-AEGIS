@@ -1,47 +1,73 @@
 import { extractDocument } from "@/core/extract";
 import { IngestError, maxUploadBytes, validateUpload } from "@/core/ingest";
 import { analyzeDocument } from "@/core/orchestrator";
+import { officialSources } from "@/helios/engine";
 import { guard, json } from "@/lib/api";
 import { safeLog } from "@/lib/redact";
+import { AI_MODES, selectProvider, type AiMode } from "@/providers/manager";
 import { findDuplicate, localModeEnabled, saveAnalysis } from "@/store/local";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 1200;
 
+/** Streams NDJSON: {t:"stage",...} progress events that mirror REAL pipeline steps, then {t:"done",id} or {t:"error"}. */
 export async function POST(req: Request) {
   const user = await guard(req, { bucket: "analyze", max: 10, windowMs: 60_000, mutating: true });
   if (user instanceof Response) return user;
+  if (user.isDemo) return json({ error: "La cuenta de demostración no admite cargar documentos propios (solo casos sintéticos). Demo accounts cannot upload documents.", code: "DEMO_NO_UPLOAD" }, 403);
+  if (!localModeEnabled()) return json({ error: "El almacenamiento privado de Supabase aún no está implementado. Use el modo local de desarrollo." }, 503);
 
-  if (!localModeEnabled()) {
-    return json({ error: "El almacenamiento privado de Supabase aún no está implementado. Use el modo local de desarrollo." }, 503);
-  }
   const max = maxUploadBytes();
-  const declared = Number(req.headers.get("content-length") ?? 0);
-  if (declared > max + 64 * 1024) return json({ error: "El archivo excede el límite permitido." }, 413);
+  if (Number(req.headers.get("content-length") ?? 0) > max + 64 * 1024) return json({ error: "El archivo excede el límite permitido." }, 413);
 
   let file: File | null = null;
+  let mode: AiMode = "deterministic";
+  let externalConsent = false;
   try {
     const fd = await req.formData();
     const f = fd.get("file");
     file = f instanceof File ? f : null;
-  } catch {
-    return json({ error: "Solicitud inválida." }, 400);
-  }
+    const m = String(fd.get("mode") ?? "deterministic");
+    mode = (AI_MODES as string[]).includes(m) ? (m as AiMode) : "deterministic";
+    externalConsent = fd.get("externalConsent") === "true"; // explicit, per-analysis consent
+  } catch { return json({ error: "Solicitud inválida." }, 400); }
   if (!file) return json({ error: "Falta el archivo." }, 400);
 
-  try {
-    const buf = Buffer.from(await file.arrayBuffer());
-    const v = validateUpload(buf, file.name, file.type, max);
-    const dup = await findDuplicate(user.id, v.sha256);
-    if (dup) return json({ id: dup.id, duplicate: true });
-    const doc = await extractDocument(buf, v.mime);
-    const analysis = await analyzeDocument(doc, { name: v.safeName, mime: v.mime, sha256: v.sha256, sizeBytes: buf.length }, { signal: req.signal });
-    await saveAnalysis(user.id, analysis, buf);
-    safeLog("analysis.completed", { id: analysis.id, mime: v.mime, bytes: buf.length, findings: analysis.findings.length, ms: analysis.totalMs });
-    return json({ id: analysis.id, duplicate: false });
-  } catch (e) {
+  // Validate synchronously so format errors are proper HTTP errors.
+  let buf: Buffer; let v: ReturnType<typeof validateUpload>;
+  try { buf = Buffer.from(await file.arrayBuffer()); v = validateUpload(buf, file.name, file.type, max); }
+  catch (e) {
     if (e instanceof IngestError) return json({ error: e.message, code: e.code }, e.code === "TOO_LARGE" ? 413 : 422);
-    safeLog("analysis.error", { message: e instanceof Error ? e.message : "unknown" });
-    return json({ error: "No se pudo procesar el documento." }, 500);
+    return json({ error: "No se pudo leer el archivo." }, 400);
   }
+  const dup = await findDuplicate(user.id, v.sha256);
+  if (dup) return json({ id: dup.id, duplicate: true });
+
+  const enc = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(ctrl) {
+      const send = (o: object) => ctrl.enqueue(enc.encode(JSON.stringify(o) + "\n"));
+      try {
+        send({ t: "stage", stage: "validated", sha256: v.sha256 });
+        const doc = await extractDocument(buf, v.mime, undefined, {
+          signal: req.signal,
+          onProgress: (p) => send({ t: "stage", stage: p.stage, page: p.page, of: p.of }),
+        });
+        send({ t: "stage", stage: "analyze" });
+        const selection = await selectProvider(mode, { externalConsent, signal: req.signal });
+        if (mode !== "deterministic") send({ t: "stage", stage: "ai", provider: selection.provider?.id ?? null, model: selection.provider?.model ?? null, reason: selection.reason });
+        const analysis = await analyzeDocument(doc, { name: v.safeName, mime: v.mime, sha256: v.sha256, sizeBytes: buf.length },
+          { signal: req.signal, selection, sources: mode === "deterministic" ? undefined : officialSources(req.signal) });
+        send({ t: "stage", stage: "save" });
+        await saveAnalysis(user.id, analysis, buf);
+        safeLog("analysis.completed", { id: analysis.id, mime: v.mime, bytes: buf.length, findings: analysis.findings.length, ms: analysis.totalMs, mode: analysis.mode });
+        send({ t: "done", id: analysis.id });
+      } catch (e) {
+        const msg = e instanceof IngestError ? e.message : "No se pudo procesar el documento.";
+        if (!(e instanceof IngestError)) safeLog("analysis.error", { message: e instanceof Error ? e.message : "unknown" });
+        send({ t: "error", error: msg });
+      } finally { ctrl.close(); }
+    },
+  });
+  return new Response(stream, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 }

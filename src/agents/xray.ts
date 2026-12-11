@@ -108,6 +108,23 @@ export const xray: Agent = {
       } else seen.set(body, f.id);
     }
 
+    // 5b) Annexes mentioned but not included in the document
+    const annexRef = /\bAnexo\s+([A-Z0-9]{1,3})\b/g;
+    const annexHeads = new Set(frags.filter((f) => /^ANEXO\s+[A-Z0-9]{1,3}\b/.test(f.text)).map((f) => /^ANEXO\s+([A-Z0-9]{1,3})/.exec(f.text)![1]));
+    const reported = new Set<string>();
+    for (const f of frags) {
+      let am: RegExpExecArray | null;
+      while ((am = annexRef.exec(f.text))) {
+        if (annexHeads.has(am[1]) || reported.has(am[1])) continue;
+        reported.add(am[1]);
+        out.push(makeFinding("xray", f, am.index, am.index + am[0].length, {
+          type: "missing-annex", severity: "medium", verification: "NEEDS_REVIEW", requiresHumanReview: true,
+          explanation: `Se menciona el Anexo ${am[1]}, pero no aparece en el documento analizado. Puede entregarse por separado; verifique que exista y coincida.`,
+          correction: null, uncertainty: "medium",
+        }));
+      }
+    }
+
     // 6) Broken cross references
     const labels = new Set(clauses.map((c) => c.label));
     if (labels.size) {

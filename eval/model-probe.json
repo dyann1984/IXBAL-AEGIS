@@ -1,0 +1,55 @@
+{
+  "at": "2026-12-11T17:16:10.123Z",
+  "hardware": "i7-8750H, 15.8 GB RAM, Quadro P600 4 GB",
+  "task": "contextual review, 5-clause service contract (distant contradiction: 30 vs 90 days; missing Anexo A; unilateral modification)",
+  "rows": [
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "available": true,
+      "ok": true,
+      "latencyMs": 125369,
+      "issues": 4,
+      "hallucinatedLocationsDropped": 0,
+      "kinds": [
+        "ai-contradiction",
+        "ai-contradiction",
+        "ai-obligation-conflict",
+        "ai-missing-annex"
+      ],
+      "samples": [
+        "El PRESTADOR se obliga a entregar el proyecto completo dentro de 30 dí",
+        "El proyecto deberá entregarse dentro de 90 días naturales, y el CLIENT",
+        "El PRESTADOR podrá modificar unilateralmente el alcance del servicio s",
+        "Los detalles técnicos se encuentran en el Anexo A, que forma parte int"
+      ]
+    },
+    {
+      "model": "qwen2.5:3b",
+      "available": true,
+      "ok": true,
+      "latencyMs": 60521,
+      "issues": 3,
+      "hallucinatedLocationsDropped": 2,
+      "kinds": [
+        "ai-risk-clause",
+        "ai-risk-clause",
+        "ai-risk-clause"
+      ],
+      "samples": [
+        "TERCERA. Los detalles técnicos se encuentran en el Anexo A, que forma ",
+        "CUARTA. El PRESTADOR podrá modificar unilateralmente el alcance del se",
+        "QUINTA. El proyecto deberá entregarse dentro de 90 días naturales, y e"
+      ]
+    },
+    {
+      "model": "qwen2.5:1.5b",
+      "available": true,
+      "ok": true,
+      "latencyMs": 21720,
+      "issues": 0,
+      "hallucinatedLocationsDropped": 1,
+      "kinds": [],
+      "samples": []
+    }
+  ]
+}

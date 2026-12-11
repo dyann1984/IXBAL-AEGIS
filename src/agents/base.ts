@@ -8,6 +8,7 @@ export type Agent = {
   id: AgentId;
   specialty: string;
   method: "deterministic" | "ai";
+  timeoutMs?: number;
   run: (input: AgentInput) => Promise<Finding[]> | Finding[];
 };
 
@@ -31,6 +32,9 @@ export function makeFinding(
     uncertaintyNote?: string;
     requiresHumanReview?: boolean;
     corrRange?: [number, number]; // relative to fragment
+    category?: Finding["category"];
+    referenceStatus?: Finding["referenceStatus"];
+    changeKind?: Finding["changeKind"];
   },
 ): Finding {
   const start = f.start + relStart;
@@ -58,6 +62,9 @@ export function makeFinding(
     method: "deterministic",
     uncertainty: p.uncertainty ?? "low",
     uncertaintyNote: p.uncertaintyNote ?? "Regla determinista aplicada sobre el texto extraído; no depende de un modelo.",
+    category: p.category ?? (agent === "balam" || agent === "aegis" ? "risk-indicator" : agent === "kin" ? "insufficient-info" : "verifiable-fact"),
+    referenceStatus: p.referenceStatus,
+    changeKind: p.changeKind,
     approval: "pending",
     requiresHumanReview: p.requiresHumanReview ?? false,
   };

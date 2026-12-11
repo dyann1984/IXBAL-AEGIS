@@ -28,6 +28,7 @@ export const ahtzib: Agent = {
         const vs = m.index + m[0].length - verb.length;
         out.push(makeFinding("ahtzib", f, m.index, m.index + m[0].length, {
           type: "agreement-error",
+          changeKind: "grammatical",
           severity: "low",
           explanation: `Error de concordancia: el sujeto («${m[1]}») es singular y el verbo «${verb}» está en plural.`,
           correction: {
@@ -44,6 +45,7 @@ export const ahtzib: Agent = {
       while ((m = acc.exec(f.text))) {
         out.push(makeFinding("ahtzib", f, m.index, m.index + m[0].length, {
           type: "spelling",
+          changeKind: "orthographic",
           severity: "low",
           explanation: `Falta tilde: «${m[1]}» → «${ACCENTS[m[1]]}».`,
           correction: { proposed: ACCENTS[m[1]], rationale: "Ortografía.", substantive: false, placeholder: false },
@@ -54,6 +56,7 @@ export const ahtzib: Agent = {
       while ((m = rep.exec(f.text))) {
         out.push(makeFinding("ahtzib", f, m.index, m.index + m[0].length, {
           type: "repeated-word",
+          changeKind: "grammatical",
           severity: "low",
           explanation: `Palabra repetida: «${m[1]}».`,
           correction: { proposed: m[1], rationale: "Eliminar la repetición.", substantive: false, placeholder: false },

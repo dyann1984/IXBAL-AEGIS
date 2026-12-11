@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { listAnalyses } from "@/store/local";
+import { listAnalysesFor } from "@/store";
 
 const CATALOG = [
   { id: "ixbal-core", name: "IXBAL CORE", role: "Orquestador: clasifica, selecciona agentes, consolida y calcula el índice", hue: "#D4AF37" },
@@ -16,7 +16,7 @@ const CATALOG = [
 
 export default async function Agents() {
   const user = await requireUser();
-  const analyses = await listAnalyses(user.id);
+  const analyses = await listAnalysesFor(user);
   const runs = analyses.flatMap((a) => a.runs.map((r) => ({ ...r, at: r.startedAt })));
   return (
     <div className="space-y-6">

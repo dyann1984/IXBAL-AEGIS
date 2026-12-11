@@ -19,6 +19,8 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Lets a second dev server (e.g. the jury E2E) run beside another one without sharing .next.
+  ...(process.env.AEGIS_DIST_DIR ? { distDir: process.env.AEGIS_DIST_DIR } : {}),
   poweredByHeader: false,
   turbopack: {
     rules: {

@@ -7,6 +7,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { z } from "zod";
 import { getBrowserClient } from "@/lib/supabase-browser";
 import { dictionaries, type Lang } from "@/lib/i18n";
+import { DEMO_EMAIL, DEMO_PASSWORD } from "@/lib/demo";
 
 const schema = z.object({
   email: z.string().email(),
@@ -59,6 +60,17 @@ export function AuthForm({ mode, lang, supabaseUrl, supabaseAnonKey, googleEnabl
       setBusy(false);
       setMsg(error ? (es ? "No se pudo crear la cuenta." : "Could not create the account.") : es ? "Revisa tu correo para confirmar la cuenta." : "Check your email to confirm the account.");
     }
+  }
+
+  /** Real Supabase sign-in with the public demo account (no bypass, no extra registration). */
+  async function enterDemo() {
+    if (!configured) return;
+    setBusy(true);
+    setMsg(null);
+    const { error } = await client().auth.signInWithPassword({ email: DEMO_EMAIL, password: DEMO_PASSWORD });
+    if (error) { setBusy(false); return setMsg(es ? "La demo no está disponible en este momento." : "The demo is not available right now."); }
+    router.push("/dashboard");
+    router.refresh();
   }
 
   async function recover(form: HTMLFormElement) {
@@ -121,6 +133,12 @@ export function AuthForm({ mode, lang, supabaseUrl, supabaseAnonKey, googleEnabl
       <button type="submit" className="btn-gold w-full" disabled={!configured || busy}>
         {mode === "login" ? d.sign_in : d.create_account}
       </button>
+      {mode === "login" && (
+        <button type="button" onClick={enterDemo} disabled={!configured || busy} data-testid="demo-access"
+          className="btn-ghost w-full border-turquoise/60 text-turquoise">
+          {es ? "Acceder a la demo" : "Access the demo"}
+        </button>
+      )}
       {msg && <p role="status" className="text-sm text-gold-lum">{msg}</p>}
 
       <div className="flex items-center gap-3 text-xs text-silver/60"><span className="h-px flex-1 bg-silver/20" />OAuth<span className="h-px flex-1 bg-silver/20" /></div>

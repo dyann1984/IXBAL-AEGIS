@@ -24,6 +24,12 @@ const AGENT_NAME: Record<string, string> = {
   "ixbal-core": "IXBAL CORE", xray: "X-RAY", kin: "KIN", balam: "BALAM", chronos: "CHRONOS", ahtzib: "AH TZ’IB", helios: "HELIOS", redteam: "RED TEAM", aegis: "AEGIS",
 };
 
+const REF_ES: Record<string, string> = {
+  "confirmed-nonexistent": "Inexistente confirmada", "not-found": "No encontrada (no prueba inexistencia)", pending: "Pendiente de verificación",
+  "possibly-inapplicable": "Existe, posiblemente inaplicable", supported: "Existe y respaldada",
+};
+const CAT_ES: Record<string, string> = { "verifiable-fact": "Hecho verificable", "risk-indicator": "Indicador de riesgo", hypothesis: "Hipótesis", "insufficient-info": "Información insuficiente" };
+
 function download(name: string, text: string, type = "text/plain;charset=utf-8") {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement("a");
@@ -170,6 +176,30 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
           </div>
         </div>
 
+        <div className="panel p-3 text-xs" data-testid="mode-badge">
+          <p className="font-semibold text-gold-lum">
+            Modo activo: {analysis.mode === "deterministic" ? "DETERMINISTA (sin modelo generativo)" : analysis.mode === "local-private" ? "LOCAL PRIVADO (reglas + modelo local)" : "HÍBRIDO (reglas + proveedor externo autorizado)"}
+          </p>
+          {analysis.ai?.requestedMode && analysis.ai.requestedMode !== "deterministic" && (
+            <p className="mt-1 text-silver/80">
+              Solicitado: {analysis.ai.requestedMode}. {analysis.ai.provider ? `Modelo usado: ${analysis.ai.provider} · ${analysis.ai.model} (${analysis.ai.calls} llamadas; ${analysis.ai.hallucinatedLocationsDropped} ubicaciones inventadas descartadas).` : "No se ejecutó ningún modelo."}
+              {analysis.ai.fallbackReason && <span className="text-gold-lum"> Aviso: {analysis.ai.fallbackReason}</span>}
+            </p>
+          )}
+          {analysis.ai?.helios && <p className="mt-1 text-silver/80">HELIOS consultó fuentes oficiales (Cámara de Diputados).{analysis.ai.heliosError && <span className="text-gold-lum"> Error de fuente: {analysis.ai.heliosError}</span>}</p>}
+        </div>
+
+        {analysis.references && analysis.references.length > 0 && (
+          <div className="panel p-3 text-xs" data-testid="references">
+            <p className="mb-2 font-semibold text-gold-lum">Referencias legales verificadas por KIN + HELIOS</p>
+            <ul className="space-y-1.5">
+              {analysis.references.map((r, i) => (
+                <li key={i}><span className={`rounded border px-1.5 ${r.status === "supported" ? "border-valid/50 text-valid" : r.status === "confirmed-nonexistent" ? "border-risk/60 text-risk" : "border-gold/40 text-gold-lum"}`}>{REF_ES[r.status]}</span> Art. {r.article} · {r.law}<br /><span className="text-silver/70">{r.summary}</span></li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <div className="panel p-3">
           <p className="mb-2 text-xs text-silver/70">Agentes participantes (estado real de la ejecución · {analysis.totalMs} ms)</p>
           <ul className="flex flex-wrap gap-1.5 text-xs" data-testid="agent-runs">
@@ -221,12 +251,15 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
               {["Original", "Error", "Evidencia", "Corrección", "Validación humana"].map((s, i) => <li key={s} className="after:ml-1 after:content-['→'] last:after:content-['']">{i + 1}. {s}</li>)}
             </ol>
             <p><span className="text-silver/60">Fragmento original: </span><q className="text-warm">{sel.excerpt}</q></p>
+            <p><span className="mr-2 rounded border border-turquoise/40 px-1.5 text-[11px] text-turquoise" data-testid="category">{CAT_ES[sel.category]}</span>{sel.referenceStatus && <span className="mr-2 rounded border border-gold/40 px-1.5 text-[11px] text-gold-lum">{REF_ES[sel.referenceStatus]}</span>}</p>
             <p>{sel.explanation}</p>
+            {sel.dissent && <p className="rounded border border-risk/40 p-2 text-xs text-risk" data-testid="dissent">Posición discrepante conservada — {sel.dissent}</p>}
             <p className="text-xs text-silver/70">Método: {sel.method === "deterministic" ? "regla determinista (sin IA)" : "modelo de IA"} · Incertidumbre: {sel.uncertainty} — {sel.uncertaintyNote}</p>
             <div>
               <p className="text-xs text-silver/60">Evidencias</p>
-              <ul className="list-disc pl-5 text-xs">{sel.evidence.map((e, i) => <li key={i}>{e.kind === "document-text" ? "Texto del documento" : "Fuente oficial"} ({e.status}): «{e.excerpt}» — {e.location}</li>)}</ul>
-              {sel.type === "legal-citation" && <p className="mt-1 text-xs text-gold-lum">No se consultaron fuentes oficiales en esta versión: la cita requiere verificación humana.</p>}
+              <ul className="list-disc pl-5 text-xs">{sel.evidence.map((e, i) => <li key={i}>{e.kind === "document-text" ? "Texto del documento" : "Fuente oficial"} ({e.status}): «{e.excerpt.slice(0, 260)}{e.excerpt.length > 260 ? "…" : ""}» — {e.location}
+                {e.kind === "official-source" && <span className="block text-silver/60">{e.title} · {e.authority} · art. {e.article} · publicada {e.publishedOn ?? "s/d"} · consultada {e.retrievedAt?.slice(0, 10)} · {e.vigencia} · <a href={e.url} target="_blank" rel="noopener noreferrer" className="text-turquoise underline">fuente</a> · hash {e.contentSha256?.slice(0, 10)}…</span>}</li>)}</ul>
+              {sel.type === "legal-citation" && !analysis.references && <p className="mt-1 text-xs text-gold-lum">No se consultaron fuentes oficiales en este modo: la cita requiere verificación humana.</p>}
             </div>
             {sel.redTeamNote && <p className="text-xs text-turquoise">Red Team: {sel.redTeamNote}</p>}
             {sel.correction ? (

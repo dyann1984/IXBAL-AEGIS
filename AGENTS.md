@@ -28,3 +28,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## MISSION 003 rules (added)
+10. Never send document text to an external AI provider without the explicit per-analysis consent flag; chat uses the local provider only.
+11. AI output is untrusted: schema-validate it, verify quotes against the real text, never mark it VERIFIED.
+12. Outbound HTTP only through `src/helios/fetcher.ts` (allowlist, SSRF guards). Never bypass TLS errors.
+13. "Not found" is not "does not exist". Use HELIOS statuses; unverifiable => NEEDS_REVIEW.
+14. A parallel session may edit this tree (jury demo). Re-read files before editing; do not touch src/demo or src/store/index.ts.

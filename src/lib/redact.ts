@@ -5,6 +5,7 @@ const RULES: [RegExp, string][] = [
   [/\b[A-Z]{4}\d{6}[A-Z0-9]{3,8}\b/g, "[rfc/curp]"],
   [/\b\d[\d -]{11,}\d\b/g, "[number]"],
   [/Bearer\s+[\w.-]+/gi, "Bearer [secret]"],
+  [/\bAIza[\w-]{30,}\b/g, "[secret]"], // Google API keys
 ];
 export function redact(s: string): string {
   return RULES.reduce((acc, [re, to]) => acc.replace(re, to), s);

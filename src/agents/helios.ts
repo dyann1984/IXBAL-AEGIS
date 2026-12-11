@@ -62,7 +62,7 @@ export function verifyClaim(
 /** HELIOS stage: legal-citation findings can only stay VERIFIED if an official source supports them. */
 export function applyHelios(findings: Finding[]): Finding[] {
   return findings.map((f) => {
-    if (f.type !== "legal-citation") return f;
+    if (f.type !== "legal-citation" || f.referenceStatus) return f; // HELIOS-verified findings already carry their own status
     const v = verifyClaim(f.explanation, f.evidence);
     // Keep KIN's stronger UNSUPPORTED (no recognised instrument) rather than softening it.
     const status = f.verification === "UNSUPPORTED" ? "UNSUPPORTED" : v.status;

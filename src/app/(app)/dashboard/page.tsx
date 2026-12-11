@@ -2,7 +2,8 @@ import Link from "next/link";
 import {
   ScanLine, Search, Fingerprint, CalendarClock, Sun, PenSquare, Swords, ShieldCheck, CheckCircle2, AlertTriangle,
 } from "lucide-react";
-import { getLang } from "@/lib/auth";
+import { currentUser, getLang } from "@/lib/auth";
+import { DEMO_CASES } from "@/demo/cases";
 import { devBypassAuth, getPublicConfig } from "@/lib/env";
 import { t } from "@/lib/i18n";
 
@@ -20,6 +21,7 @@ export default async function Dashboard() {
   const lang = await getLang();
   const es = lang === "es";
   const cfg = getPublicConfig();
+  const user = await currentUser();
 
   // Real, observable status — nothing here is simulated.
   const security: { ok: boolean; label: string }[] = [
@@ -44,6 +46,18 @@ export default async function Dashboard() {
           <ShieldCheck size={18} aria-hidden /> {t(lang, "hero_cta")}
         </Link>
       </section>
+
+      {user?.isDemo && (
+        <section aria-label="Demo" className="panel border-turquoise/40 p-5" data-testid="demo-welcome">
+          <h2 className="font-display text-xl text-gold-lum">{es ? "Bienvenido, jurado" : "Welcome, jury"}</h2>
+          <p className="mt-1 text-sm text-silver">{es ? "Sin registro ni configuración: elige un expediente ficticio y recorre hallazgos, evidencias, cronología y correcciones. Todo se calcula en vivo." : "No sign-up or setup: pick a fictitious file and walk through findings, evidence, timeline and corrections. Everything is computed live."}</p>
+          <ul className="mt-3 grid gap-2 md:grid-cols-2">
+            {DEMO_CASES.map((c) => (
+              <li key={c.id}><Link href={`/review/${c.id}`} className="block rounded-lg border border-gold/25 p-3 text-sm hover:border-turquoise/60">{c.title[lang]}</Link></li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section aria-label="Quick access" className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         {QUICK.map(({ name, en, href, Icon }) => (

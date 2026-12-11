@@ -62,12 +62,17 @@ export const balam: Agent = {
         const re = new RegExp(rule.re.source, rule.re.flags);
         let m: RegExpExecArray | null;
         while ((m = re.exec(f.text))) {
+          // Context check: a rescission/termination clause that also provides a notice mechanism is not flagged.
+          if (rule.type === "termination-without-notice" && /(notific|aviso\s+por\s+escrito|dentro\s+de\s+\d+\s+d[ií]as|plazo\s+de\s+(?:gracia|\d+))/i.test(f.text)) continue;
+          const citesNorm = /art[ií]culo\s+\d+/i.test(f.text);
           const fix = rule.fix?.(m) ?? null;
           out.push(makeFinding("balam", f, m.index, m.index + m[0].length, {
             type: rule.type,
             severity: rule.severity,
             explanation: rule.explanation,
             verification: "NEEDS_REVIEW",
+            // Taxonomy: an indicator is not a fact; when its legitimacy depends on a cited norm it is only a hypothesis.
+            category: rule.type === "termination-without-notice" && citesNorm ? "hypothesis" : "risk-indicator",
             correction: fix ? { proposed: fix.proposed, rationale: fix.rationale, substantive: true, placeholder: true } : null,
             corrRange: fix?.rel,
             uncertainty: "medium",

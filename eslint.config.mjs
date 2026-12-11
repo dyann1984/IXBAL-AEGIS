@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    ".next-demo/**",
+    ".aegis-cache/**",
+    ".aegis-local/**",
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ]);
 
