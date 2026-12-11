@@ -32,3 +32,10 @@ vitest 110 passed/3 skipped; playwright 15 passed/1 skipped; lint 0; tsc clean; 
 
 ## MISSION 007 (observed)
 vitest 112/3 skipped; playwright 15 passed/1 skipped; cloud e2e (deployed Preview) 6 passed; validate-supabase 52/52; check-prod-routes 19/19; lint 0; tsc clean; build OK; npm audit 0.
+
+
+## OPERATION PHOENIX (branch feat/phoenix-ui)
+- New Preview (NOT production): https://ixbal-aegis-5kh803iin-dyann1984s-projects.vercel.app (previous rc.3 Preview ixbal-aegis-pwlbc8amd... untouched).
+- Delivered: browser camera + multi-page capture/crop/rotate/contrast/PDF; Tesseract.js OCR in the browser (self-hosted in public/tesseract, Web Worker, cancel, progress); transient legal scan `/scan` (nothing stored); antivirus dashboard (ACTIVAR PROTECCION AEGIS runs real readiness checks) and verdict panel (VER ERRORES / VER EVIDENCIAS / CORREGIR / DESCARGAR); agent command center with per-agent avatars and real run stats; floating IXBAL avatar chat; new horizontal logo; textured pyramid/jungle scene; Doc Studio quick-action bar.
+- Verified: vitest 112 pass/3 skip; local Playwright 19 pass/1 skip; check-prod-routes 19/19; cloud Playwright on the new Preview 12/12 (camera with fake device, browser OCR 65 chars 96%, photographed contract -> 6 findings, demo + chat, two-user Supabase isolation, auth dashboard/agents/studio/scanner).
+- Honest limits: reference images docs/reference/*.webp were NOT in the repo, so visual fidelity to them is NOT certified (original vector art only). Real-phone camera not tested (fake device only). No Gemini/Claude key exists: deterministic + HELIOS only. Server-side OCR on Vercel still disabled (browser OCR is the cloud path). KIN consults official sources only via HELIOS in local-private/hybrid modes; copy corrected.
