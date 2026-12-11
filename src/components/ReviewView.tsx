@@ -102,11 +102,9 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
 
   async function decide(f: Finding, approval: "accepted" | "rejected" | "pending") {
     const editedText = edit[f.id];
-    const prev = decisions;
     const next = { ...decisions };
     if (approval === "pending") delete next[f.id];
     else next[f.id] = { approval, editedText };
-    setDecisions(next);
     setErr(null);
     if (mode === "server") {
       const r = await fetch(`/api/review/${analysis.id}/decision`, {
@@ -115,10 +113,11 @@ export function ReviewView({ analysis, initialDecisions, mode }: Props) {
         body: JSON.stringify({ findingId: f.id, approval, editedText }),
       });
       if (!r.ok) {
-        setDecisions(prev);
         setErr("No se pudo guardar la decisión.");
+        return;
       }
     }
+    setDecisions(next);
   }
 
   async function generate() {

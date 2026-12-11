@@ -29,3 +29,14 @@ lint 0; tsc clean; build pass; npm audit 0; vitest 109 passed / 3 skipped; playw
 
 ## MISSION 005 (observed)
 vitest 110 passed/3 skipped; playwright 15 passed/1 skipped; lint 0; tsc clean; build OK; npm audit 0; check-prod-routes 19/19; validate-supabase 27/27 (anon+demo).
+
+## MISSION UI 002 (Obsidian Integration — branch `agent/antigravity/obsidian-integration`)
+- `npm run typecheck`: PASS
+- `npm run lint`: PASS
+- `npm test` (`vitest run`): PASS (112 passed, 3 skipped)
+- `npm run build`: PASS (20/20 routes)
+- `npm audit --omit=dev`: PASS (0 vulnerabilities)
+- `npx playwright test -c playwright.demo.config.ts`: PASS (4/4 real Supabase + RLS)
+- `npx playwright test -c playwright.ui.config.ts e2e/mission4.spec.ts`: PASS (2/2)
+- `npx playwright test -c playwright.ui.config.ts e2e/flow.spec.ts -g "E2E: upload"`: PASS (1/1)
+- `npx playwright test -c playwright.ui.config.ts e2e/integration-audit.spec.ts e2e/visual-obsidian.spec.ts e2e/mission3.spec.ts e2e/mission5.spec.ts`: PASS (9/9 + 1 skipped live)

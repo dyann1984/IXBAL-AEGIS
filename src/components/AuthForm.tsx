@@ -163,7 +163,7 @@ export function AuthForm({ mode, lang, supabaseUrl, supabaseAnonKey, googleEnabl
           className="btn-ghost flex w-full items-center justify-center gap-2 border-jade/45 bg-jade/5 text-jade hover:border-jade hover:bg-jade/10"
         >
           <Sparkles size={15} aria-hidden />
-          {es ? "Acceso Jurado · Modo Demostración" : "Jury Access · Demo Mode"}
+          {es ? "Acceder a la demo" : "Access the demo"}
         </button>
       )}
 
