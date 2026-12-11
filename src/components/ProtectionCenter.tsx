@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ScanLine, ShieldCheck } from "lucide-react";
-import { ScanRing, type Step } from "./ScanRing";
+import { ScanLine, ShieldCheck, Camera, FileUp } from "lucide-react";
+import { AegisShield } from "./AegisShield";
 
 type Check = { label: string; ok: boolean; detail: string };
 
@@ -25,20 +25,36 @@ export function ProtectionCenter({ scanHref, storage }: { scanHref: string; stor
     out.push({ label: "Cámara", ok: typeof navigator.mediaDevices?.getUserMedia === "function", detail: typeof navigator.mediaDevices?.getUserMedia === "function" ? "disponible (requiere permiso)" : "no disponible: use carga de archivo" });
     setChecks(out); setBusy(false);
   }
-  const steps: Step[] = (checks ?? []).map((c, i) => ({ id: String(i), label: c.label, state: c.ok ? "done" : "error", note: c.detail }));
+  const allOk = !!checks && checks.every((c) => c.ok);
+  const state = !checks ? "idle" : allOk ? "ok" : "warn";
   return (
-    <section className="panel relative overflow-hidden p-6" aria-label="Centro de protección documental" data-testid="protection-center">
-      <div className="grid items-center gap-6 lg:grid-cols-[1fr_320px]">
-        <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-turquoise">Antivirus jurídico</p>
+    <section className="stone jade-sheen overflow-hidden p-6 md:p-8" aria-label="Centro de protección documental" data-testid="protection-center">
+      <div className="grid items-center gap-8 lg:grid-cols-[1fr_380px]">
+        <div className="order-2 lg:order-1">
+          <p className="text-xs uppercase tracking-[0.35em] text-turquoise">Centro de protección jurídica</p>
           <h1 className="mt-2 font-display text-3xl leading-tight gold-text md:text-5xl">Protege tus documentos antes de firmarlos</h1>
-          <p className="mt-3 max-w-xl text-silver">Escanea contratos y escritos: detecta errores, contradicciones, referencias legales dudosas y riesgos, con evidencia verificable y tu aprobación en cada corrección. No es asesoría jurídica.</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <button type="button" onClick={activate} disabled={busy} className="btn-gold flex items-center gap-2 px-6 py-3 tracking-wide" data-testid="activate"><ShieldCheck size={18} aria-hidden /> ACTIVAR PROTECCIÓN AEGIS</button>
-            <Link href={scanHref} className="btn-ghost flex items-center gap-2 px-6 py-3 tracking-wide" data-testid="scan-doc"><ScanLine size={18} aria-hidden /> ESCANEAR DOCUMENTO</Link>
+          <p className="mt-3 max-w-xl text-sm text-silver md:text-base">Fotografía, escanea o carga un documento: AEGIS detecta errores, contradicciones y referencias dudosas, con evidencia verificable y tu aprobación en cada corrección. No es asesoría jurídica.</p>
+          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4" role="group" aria-label="Acciones principales">
+            <button type="button" onClick={activate} disabled={busy} className="action-tile primary" data-testid="activate"><span className="ico"><ShieldCheck size={22} aria-hidden /></span>ACTIVAR PROTECCIÓN AEGIS</button>
+            <Link href={`${scanHref}#escaner`} className="action-tile" data-testid="take-photo"><span className="ico"><Camera size={22} aria-hidden /></span>TOMAR FOTOGRAFÍA</Link>
+            <Link href={scanHref} className="action-tile" data-testid="scan-doc"><span className="ico"><ScanLine size={22} aria-hidden /></span>ESCANEAR DOCUMENTO</Link>
+            <Link href={`${scanHref}#cargar`} className="action-tile" data-testid="upload-file"><span className="ico"><FileUp size={22} aria-hidden /></span>CARGAR ARCHIVO</Link>
           </div>
         </div>
-        <ScanRing steps={steps.length ? steps : [{ id: "0", label: "Pulse «Activar protección» para comprobar el estado real", state: "idle" }]} busy={busy} pct={0} />
+        <div className="order-1 mx-auto w-full max-w-[300px] lg:order-2 lg:max-w-none"><AegisShield busy={busy} state={state} className="w-full drop-shadow-[0_0_30px_rgba(0,217,208,.25)]" /></div>
+      </div>
+      <div className="mt-6 border-t border-gold/20 pt-4" aria-live="polite">
+        <h2 className="text-xs uppercase tracking-[0.25em] text-gold-lum">Estado real de protección</h2>
+        {!checks ? <p className="mt-2 text-sm text-silver/70">Pulsa «Activar protección AEGIS» para comprobar sesión, motores, almacenamiento, OCR y cámara. Nada se simula.</p> : (
+          <ul className="mt-2 grid gap-x-6 gap-y-1.5 text-sm md:grid-cols-2" data-testid="scan-ring">
+            {checks.map((c, i) => (
+              <li key={i} className="flex gap-2" data-testid="scan-step" data-state={c.ok ? "done" : "error"}>
+                <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${c.ok ? "bg-turquoise" : "bg-risk"}`} />
+                <span className="text-silver">{c.label}<span className="block text-xs text-silver/60">{c.detail}</span></span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );

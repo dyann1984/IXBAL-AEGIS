@@ -16,10 +16,12 @@ export function AuthScreen({ mode, lang }: { mode: "login" | "register"; lang: L
           <p className="mt-4 font-display text-lg tracking-widest text-gold-lum">{t(lang, "tagline")}</p>
         </div>
       </section>
-      <section className="relative flex items-center justify-center p-6">
-        <div className="absolute right-6 top-6"><LangSwitch lang={lang} label={t(lang, "language")} /></div>
-        <div className="panel w-full max-w-md p-8">
-          <Logo variant="compact" className="mx-auto mb-4 h-14 lg:hidden" />
+      <section className="relative flex items-center justify-center overflow-hidden p-6">
+        <PyramidScene variant="subtle" className="pointer-events-none absolute inset-0 h-full w-full opacity-45 lg:hidden" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/30 to-black/70 lg:hidden" aria-hidden />
+        <div className="absolute right-6 top-6 z-10"><LangSwitch lang={lang} label={t(lang, "language")} /></div>
+        <div className="stone relative z-10 w-full max-w-md p-8 shadow-[0_0_60px_-20px_rgba(0,217,208,.4)]">
+          <Logo variant="compact" className="mx-auto mb-4 h-14 w-full max-w-[220px] lg:hidden" />
           <h1 className="mb-6 font-display text-2xl gold-text">
             {mode === "login" ? t(lang, "login_title") : t(lang, "create_account")}
           </h1>

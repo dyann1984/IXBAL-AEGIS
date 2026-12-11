@@ -34,7 +34,7 @@ export default async function Agents() {
         </p>
       </header>
 
-      <div className="panel flex flex-wrap items-center gap-2 p-4 text-xs" aria-label="Flujo de comunicación">
+      <div className="stone flex flex-wrap items-center gap-2 p-4 text-xs" aria-label="Flujo de comunicación">
         {["Documento (dato no confiable)", "AEGIS (higiene)", "IXBAL", "X-RAY · CHRONOS · KIN · BALAM · AH TZ’IB", "HELIOS", "RED TEAM", "Revisión humana"].map((s, i, arr) => (
           <span key={s} className="flex items-center gap-2"><span className="rounded border border-gold/40 px-2 py-1">{s}</span>{i < arr.length - 1 && <ArrowRight size={14} className="text-turquoise" aria-hidden />}</span>
         ))}
@@ -52,7 +52,7 @@ export default async function Agents() {
           const avg = done.length ? Math.round(done.reduce((s, r) => s + r.durationMs, 0) / done.length) : null;
           const active = mine.length > 0;
           return (
-            <article key={key} className="panel relative overflow-hidden p-4 text-sm" data-testid={`agent-${key === "xray" ? "xray" : key === "ixbal" ? "ixbal-core" : key}`} style={{ boxShadow: `0 0 0 1px ${m.hue}33, 0 10px 40px -20px ${m.hue}88` }}>
+            <article key={key} className="stone relative overflow-hidden p-4 text-sm" data-testid={`agent-${key === "xray" ? "xray" : key === "ixbal" ? "ixbal-core" : key}`} style={{ boxShadow: `0 0 0 1px ${m.hue}33, 0 10px 40px -20px ${m.hue}88` }}>
               <div className="flex items-center gap-3">
                 <AgentAvatar agent={key} size={68} />
                 <div className="min-w-0">

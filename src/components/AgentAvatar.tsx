@@ -13,11 +13,35 @@ export const AGENT_META: Record<AgentKey, { name: string; title: string; special
 };
 
 const GLYPH: Record<AgentKey, React.ReactNode> = {
-  // woman guardian: face with feathered headdress
-  ixbal: (<g><path d="M32 12 C22 12 18 22 20 32 C21 40 26 46 32 46 C38 46 43 40 44 32 C46 22 42 12 32 12Z" fill="currentColor" opacity=".25" /><path d="M20 24 C20 10 44 10 44 24 C40 18 24 18 20 24Z" fill="currentColor" /><path d="M14 28 L22 10 M50 28 L42 10 M32 6 V14 M24 8 L28 14 M40 8 L36 14" stroke="currentColor" strokeWidth="2" /><path d="M26 30 q2 -2 4 0 M34 30 q2 -2 4 0 M29 38 q3 2 6 0" stroke="currentColor" strokeWidth="1.8" fill="none" /><path d="M20 46 q12 12 24 0" stroke="currentColor" strokeWidth="2" fill="none" /></g>),
-  kin: (<g><circle cx="32" cy="32" r="9" fill="currentColor" /><path d="M32 8 V18 M32 46 V56 M8 32 H18 M46 32 H56 M15 15 L22 22 M42 42 L49 49 M49 15 L42 22 M22 42 L15 49" stroke="currentColor" strokeWidth="3" /><path d="M24 54 h16 M26 58 h12" stroke="currentColor" strokeWidth="1.6" opacity=".7" /></g>),
-  balam: (<g><path d="M10 22 L18 10 L24 20 Q32 16 40 20 L46 10 L54 22 Q58 34 50 46 Q42 56 32 56 Q22 56 14 46 Q6 34 10 22Z" fill="currentColor" opacity=".3" stroke="currentColor" strokeWidth="2" /><circle cx="24" cy="30" r="3.4" fill="currentColor" /><circle cx="40" cy="30" r="3.4" fill="currentColor" /><path d="M32 34 L28 42 H36 Z M24 46 Q32 50 40 46" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="18" cy="38" r="1.6" /><circle cx="46" cy="38" r="1.6" /><circle cx="22" cy="16" r="1.4" /><circle cx="42" cy="16" r="1.4" /></g>),
-  helios: (<g><circle cx="32" cy="32" r="12" fill="currentColor" opacity=".35" stroke="currentColor" strokeWidth="2.5" /><path d="M32 6 L35 18 H29 Z M32 58 L29 46 H35 Z M6 32 L18 29 V35 Z M58 32 L46 35 V29 Z" fill="currentColor" /><circle cx="32" cy="32" r="5" fill="currentColor" /><path d="M42 42 L54 54" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" /></g>),
+  // IXBAL: Mesoamerican woman guardian — quetzal-feather headdress, jade ear ornaments, gold collar.
+  ixbal: (<g>
+    <g fill="#F5D477" stroke="#8a6a1c" strokeWidth=".6">{[-62, -42, -22, 0, 22, 42, 62].map((a) => <path key={a} d="M32 30 C27 18 28 8 32 3 C36 8 37 18 32 30Z" transform={`rotate(${a} 32 30)`} opacity={a === 0 ? 1 : 0.85} />)}</g>
+    <g fill="#00D9D0" opacity=".9">{[-42, 0, 42].map((a) => <ellipse key={a} cx="32" cy="12" rx="1.6" ry="3.4" transform={`rotate(${a} 32 30)`} />)}</g>
+    <path d="M17 30 C14 44 16 54 22 58 C20 48 21 38 23 30Z M47 30 C50 44 48 54 42 58 C44 48 43 38 41 30Z" fill="#05181a" stroke="#00D9D0" strokeOpacity=".4" strokeWidth=".6" />
+    <path d="M32 18 C24 18 21 25 22 33 C23 42 27 47 32 47 C37 47 41 42 42 33 C43 25 40 18 32 18Z" fill="#c68a58" />
+    <path d="M22 28 C24 20 40 20 42 28 C38 23 26 23 22 28Z" fill="#05181a" />
+    <path d="M24.5 31 q3 -2.4 6 0 M33.5 31 q3 -2.4 6 0" stroke="#05181a" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+    <circle cx="27.5" cy="31.6" r="1.1" fill="#00D9D0" /><circle cx="36.5" cy="31.6" r="1.1" fill="#00D9D0" />
+    <path d="M32 33 V38 M30.4 39 q1.6 1 3.2 0" stroke="#8a5a34" strokeWidth="1" fill="none" />
+    <path d="M28.5 42.5 q3.5 2.2 7 0 q-3.5 -.8 -7 0Z" fill="#a6403f" />
+    <ellipse cx="21.5" cy="38" rx="2" ry="3.6" fill="#35C88A" stroke="#F5D477" strokeWidth=".7" /><ellipse cx="42.5" cy="38" rx="2" ry="3.6" fill="#35C88A" stroke="#F5D477" strokeWidth=".7" />
+    <path d="M18 54 Q32 66 46 54 L44 50 Q32 58 20 50Z" fill="#F5D477" stroke="#8a6a1c" strokeWidth=".6" />
+    <g fill="#00D9D0"><circle cx="26" cy="55" r="1.3" /><circle cx="32" cy="58" r="1.5" /><circle cx="38" cy="55" r="1.3" /></g>
+  </g>),  kin: (<g><circle cx="32" cy="32" r="9" fill="currentColor" /><path d="M32 8 V18 M32 46 V56 M8 32 H18 M46 32 H56 M15 15 L22 22 M42 42 L49 49 M49 15 L42 22 M22 42 L15 49" stroke="currentColor" strokeWidth="3" /><path d="M24 54 h16 M26 58 h12" stroke="currentColor" strokeWidth="1.6" opacity=".7" /></g>),
+  // BALAM: jaguar guardian — ochre head, rosette spots, emerald eyes, fangs.
+  balam: (<g>
+    <path d="M10 24 L14 8 L26 17 Q32 15 38 17 L50 8 L54 24 Q58 38 48 50 Q40 58 32 58 Q24 58 16 50 Q6 38 10 24Z" fill="#c98a2e" stroke="#F5D477" strokeWidth="1.6" />
+    <path d="M15 13 L22 18 L16 22Z M49 13 L42 18 L48 22Z" fill="#2a1604" />
+    <path d="M24 17 Q32 13 40 17 Q36 22 32 22 Q28 22 24 17Z" fill="#e0a850" />
+    <g fill="none" stroke="#2a1604" strokeWidth="1.6">{[[16, 30], [13, 40], [20, 46], [48, 30], [51, 40], [44, 46], [24, 24], [40, 24]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="2.4" />)}</g>
+    <path d="M18 31 Q23 26 29 31 Q23 35 18 31Z M46 31 Q41 26 35 31 Q41 35 46 31Z" fill="#06231a" stroke="#2a1604" strokeWidth="1" />
+    <circle cx="23.5" cy="31" r="2.3" fill="#35C88A" /><circle cx="40.5" cy="31" r="2.3" fill="#35C88A" />
+    <path d="M22.5 31 h2 M39.5 31 h2" stroke="#000" strokeWidth="1.6" />
+    <path d="M32 33 L27 41 H37Z" fill="#3a1a14" />
+    <path d="M32 41 V45 M24 46 Q32 52 40 46" fill="none" stroke="#2a1604" strokeWidth="1.6" />
+    <path d="M28 46.5 l1.6 5 l1.6 -4.5 M36 46.5 l-1.6 5 l-1.6 -4.5" fill="#f4f2ec" stroke="#8d959b" strokeWidth=".5" />
+    <path d="M8 40 l9 -1 M8 44 l9 -1.5 M56 40 l-9 -1 M56 44 l-9 -1.5" stroke="#f4f2ec" strokeWidth=".7" opacity=".8" />
+  </g>),  helios: (<g><circle cx="32" cy="32" r="12" fill="currentColor" opacity=".35" stroke="currentColor" strokeWidth="2.5" /><path d="M32 6 L35 18 H29 Z M32 58 L29 46 H35 Z M6 32 L18 29 V35 Z M58 32 L46 35 V29 Z" fill="currentColor" /><circle cx="32" cy="32" r="5" fill="currentColor" /><path d="M42 42 L54 54" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" /></g>),
   chronos: (<g><circle cx="32" cy="32" r="22" fill="currentColor" opacity=".15" stroke="currentColor" strokeWidth="2.5" /><path d="M32 18 V32 L42 38" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" /><path d="M32 6 V10 M32 54 V58 M6 32 H10 M54 32 H58" stroke="currentColor" strokeWidth="2.5" /><path d="M20 12 h6 v4 h-6 z M38 48 h6 v4 h-6 z" fill="currentColor" opacity=".6" /></g>),
   ahtzib: (<g><path d="M46 8 C40 18 30 30 18 46 L16 52 L22 50 C38 38 48 24 52 12 Z" fill="currentColor" opacity=".85" /><path d="M18 46 L12 58" stroke="currentColor" strokeWidth="2.5" /><path d="M10 14 h22 M10 22 h14 M10 30 h10" stroke="currentColor" strokeWidth="2.2" opacity=".6" /><path d="M36 54 h18" stroke="currentColor" strokeWidth="2.5" /></g>),
   xray: (<g><rect x="12" y="10" width="40" height="44" rx="4" fill="currentColor" opacity=".15" stroke="currentColor" strokeWidth="2.5" /><path d="M20 22 h24 M20 30 h24 M20 38 h14" stroke="currentColor" strokeWidth="2.4" /><circle cx="42" cy="42" r="9" fill="#031013" stroke="currentColor" strokeWidth="3" /><path d="M49 49 L57 57" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" /><path d="M38 42 h8 M42 38 v8" stroke="currentColor" strokeWidth="2" /></g>),
@@ -35,7 +59,7 @@ export function AgentAvatar({ agent, size = 64, className }: { agent: AgentKey; 
         <radialGradient id={id} cx=".5" cy=".4" r=".7"><stop offset="0" stopColor={m.hue} stopOpacity=".38" /><stop offset="1" stopColor="#021113" /></radialGradient>
         <linearGradient id={`${id}-r`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F5D477" /><stop offset=".5" stopColor="#B8892B" /><stop offset="1" stopColor="#F5D477" /></linearGradient>
       </defs>
-      <circle cx="36" cy="36" r="34" fill={`url(#${id})`} stroke={`url(#${id}-r)`} strokeWidth="2.4" />
+      <circle cx="36" cy="36" r="35" fill="#031013" stroke={`url(#${id}-r)`} strokeWidth="2.6" /><circle cx="36" cy="36" r="33" fill={`url(#${id})`} /><circle cx="36" cy="36" r="31.5" fill="none" stroke="#00D9D0" strokeOpacity=".35" strokeWidth=".8" />
       <circle cx="36" cy="36" r="30" fill="none" stroke={m.hue2} strokeOpacity=".45" strokeDasharray="2 4" />
       <g transform="translate(4 4)" style={{ color: m.hue }}>{GLYPH[agent]}</g>
     </svg>

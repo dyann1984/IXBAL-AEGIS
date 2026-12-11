@@ -29,16 +29,16 @@ export default async function NewReview() {
             ))}
           </ul>
           <h2 className="font-display text-xl text-gold">{es ? "Escáner temporal (cámara y OCR local)" : "Temporary scanner (camera and local OCR)"}</h2>
-          <ScannerPanel mode="transient" />
+          <div id="escaner" className="scroll-mt-4"><ScannerPanel mode="transient" /></div>
         </>
       ) : (
         <>
           <p className="max-w-2xl text-silver">Carga un documento para analizarlo antes de firmarlo o presentarlo. Flujo: cargar → procesar → analizar → verificar → resultados.</p>
           {local ? (
             <>
-              <UploadPanel maxMb={Math.round(maxUploadBytes() / 1048576)} />
+              <span id="cargar" className="block scroll-mt-4" /><UploadPanel maxMb={Math.round(maxUploadBytes() / 1048576)} />
               <h2 className="font-display text-xl text-gold">{es ? "Cámara y escáner (OCR en su navegador)" : "Camera and scanner (OCR in your browser)"}</h2>
-              <ScannerPanel mode="persist" />
+              <div id="escaner" className="scroll-mt-4"><ScannerPanel mode="persist" /></div>
             </>
           ) : (
             <div role="alert" className="panel border-risk/50 p-5 text-sm text-risk">

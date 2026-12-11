@@ -9,6 +9,7 @@ import { canPersist, listAnalysesFor } from "@/store";
 import { DEMO_CASES } from "@/demo/cases";
 import { devBypassAuth, getPublicConfig } from "@/lib/env";
 import { t } from "@/lib/i18n";
+import { AgentAvatar, AGENT_META, type AgentKey } from "@/components/AgentAvatar";
 
 const QUICK = [
   { name: "Capturar", en: "Capture", href: "/review/new", Icon: ScanLine },
@@ -35,68 +36,89 @@ export default async function Dashboard() {
     { ok: true, label: es ? "Cabeceras de seguridad y CSP activas" : "Security headers and CSP active" },
   ];
 
-  const panels = [
-    { title: t(lang, "pending_findings") },
-    { title: t(lang, "critical_dates") },
-    { title: t(lang, "agent_activity") },
+
+
+  const allAnalyses = user ? await listAnalysesFor(user) : [];
+  const runs = allAnalyses.flatMap((a) => a.runs);
+  const findingsTotal = allAnalyses.reduce((n, a) => n + a.findings.length, 0);
+  const AGENTS: { key: AgentKey; ids: string[] }[] = [
+    { key: "ixbal", ids: ["ixbal-core", "ixbal", "core"] }, { key: "balam", ids: ["balam"] }, { key: "kin", ids: ["kin"] },
+    { key: "helios", ids: ["helios"] }, { key: "chronos", ids: ["chronos"] }, { key: "ahtzib", ids: ["ahtzib"] },
+    { key: "xray", ids: ["xray"] }, { key: "redteam", ids: ["redteam"] }, { key: "aegis", ids: ["aegis"] },
   ];
 
   return (
     <div className="space-y-8">
-      <ProtectionCenter scanHref={user?.isDemo ? "/review/new" : "/review/new"} storage={storage} />
-      <section className="panel p-5" aria-label="Documentos recientes" data-testid="recent">
-        <h2 className="mb-3 font-display text-lg text-gold-lum">{t(lang, "recent_docs")}</h2>
-        {recent.length === 0 ? <p className="text-sm text-silver/70">{es ? "Aún no hay documentos analizados." : "No analysed documents yet."}</p> : (
-          <ul className="space-y-2 text-sm">
-            {recent.map((a) => { const v = verdictOf(a); return (
-              <li key={a.id}><Link href={`/review/${a.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gold/20 p-2 hover:border-turquoise/60">
-                <span className="truncate">{a.documentName}</span>
-                <span className={`rounded px-2 py-0.5 text-xs ${v.tone === "risk" ? "bg-risk/20 text-risk" : v.tone === "warn" ? "bg-gold/20 text-gold-lum" : v.tone === "info" ? "bg-turquoise/15 text-turquoise" : "bg-valid/15 text-valid"}`}>{v.label}</span>
-              </Link></li>); })}
-          </ul>
-        )}
+      <ProtectionCenter scanHref="/review/new" storage={storage} />
+
+      <section aria-label={es ? "Actividad documental" : "Document activity"} className="grid gap-4 md:grid-cols-[1fr_2fr]" data-testid="recent">
+        <div className="stone p-5">
+          <h2 className="font-display text-lg text-gold-lum">{es ? "Actividad documental" : "Document activity"}</h2>
+          <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+            {[[allAnalyses.length, es ? "análisis" : "analyses"], [findingsTotal, es ? "hallazgos" : "findings"], [runs.length, es ? "ejecuciones" : "runs"]].map(([n, l]) => (
+              <div key={String(l)} className="rounded-lg border border-gold/20 bg-black/20 p-2"><dd className="font-display text-2xl text-turquoise">{n}</dd><dt className="text-[11px] text-silver/70">{l}</dt></div>
+            ))}
+          </dl>
+          <p className="mt-2 text-[11px] text-silver/50">{es ? "Cifras reales de tu cuenta; nada simulado." : "Real figures from your account; nothing simulated."}</p>
+        </div>
+        <div className="stone p-5">
+          <h2 className="mb-3 font-display text-lg text-gold-lum">{t(lang, "recent_docs")}</h2>
+          {recent.length === 0 ? <p className="text-sm text-silver/70">{es ? "Aún no hay documentos analizados. Fotografía, escanea o carga el primero." : "No analysed documents yet. Photograph, scan or upload your first one."}</p> : (
+            <ul className="space-y-2 text-sm">
+              {recent.map((a) => { const v = verdictOf(a); return (
+                <li key={a.id}><Link href={`/review/${a.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded border border-gold/20 p-2 hover:border-turquoise/60">
+                  <span className="truncate">{a.documentName}</span>
+                  <span className={`rounded px-2 py-0.5 text-xs ${v.tone === "risk" ? "bg-risk/20 text-risk" : v.tone === "warn" ? "bg-gold/20 text-gold-lum" : v.tone === "info" ? "bg-turquoise/15 text-turquoise" : "bg-valid/15 text-valid"}`}>{v.label}</span>
+                </Link></li>); })}
+            </ul>
+          )}
+        </div>
       </section>
 
-      {user?.isDemo && (
-        <section aria-label="Demo" className="panel border-turquoise/40 p-5" data-testid="demo-welcome">
-          <h2 className="font-display text-xl text-gold-lum">{es ? "Bienvenido, jurado" : "Welcome, jury"}</h2>
-          <p className="mt-1 text-sm text-silver">{es ? "Sin registro ni configuración: elige un expediente ficticio y recorre hallazgos, evidencias, cronología y correcciones. Todo se calcula en vivo." : "No sign-up or setup: pick a fictitious file and walk through findings, evidence, timeline and corrections. Everything is computed live."}</p>
-          <ul className="mt-3 grid gap-2 md:grid-cols-2">
-            {DEMO_CASES.map((c) => (
-              <li key={c.id}><Link href={`/review/${c.id}`} className="block rounded-lg border border-gold/25 p-3 text-sm hover:border-turquoise/60">{c.title[lang]}</Link></li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <section aria-label={es ? "Agentes especializados" : "Specialised agents"}>
+        <div className="mb-3 flex items-end justify-between"><h2 className="font-display text-xl text-gold-lum">{es ? "Agentes especializados" : "Specialised agents"}</h2><Link href="/agents" className="text-xs text-turquoise hover:underline">{es ? "Centro de mando →" : "Command centre →"}</Link></div>
+        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-9">
+          {AGENTS.map(({ key, ids }) => { const n = runs.filter((r) => ids.includes(r.agent)).length; return (
+            <li key={key}><Link href="/agents" className="stone flex flex-col items-center gap-1 p-3 text-center transition hover:border-turquoise/70" data-testid={`dash-agent-${key}`}>
+              <AgentAvatar agent={key} size={56} />
+              <span className="font-display text-xs" style={{ color: AGENT_META[key].hue }}>{AGENT_META[key].name}</span>
+              <span className="text-[10px] text-silver/60">{n ? `${n} ${es ? "ejec." : "runs"}` : es ? "sin ejecuciones" : "no runs"}</span>
+            </Link></li>); })}
+        </ul>
+      </section>
+
+      <section className="stone p-5" aria-label={t(lang, "security_state")}>
+        <h2 className="mb-3 font-display text-lg text-gold-lum">{t(lang, "security_state")}</h2>
+        <ul className="grid gap-2 text-sm md:grid-cols-3">
+          {security.map((s) => (
+            <li key={s.label} className="flex items-center gap-2">
+              {s.ok ? <CheckCircle2 size={16} className="text-valid" aria-label="OK" /> : <AlertTriangle size={16} className="text-risk" aria-label={es ? "Atención" : "Attention"} />}
+              {s.label}
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-label="Quick access" className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         {QUICK.map(({ name, en, href, Icon }) => (
-          <Link key={name} href={href} className="panel flex flex-col items-center gap-2 p-4 text-center text-sm transition hover:border-turquoise/60">
-            <Icon className="text-turquoise" aria-hidden />
-            {es ? name : en}
+          <Link key={name} href={href} className="action-tile !min-h-0 !flex-row !justify-start !gap-2 !p-3 !text-xs">
+            <Icon size={16} className="text-turquoise" aria-hidden />{es ? name : en}
           </Link>
         ))}
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2">
-        {panels.map((p) => (
-          <div key={p.title} className="panel p-5">
-            <h2 className="mb-3 font-display text-lg text-gold-lum">{p.title}</h2>
-            <p className="text-sm text-silver/70">{t(lang, "empty")}</p>
-          </div>
-        ))}
-        <div className="panel p-5 md:col-span-2">
-          <h2 className="mb-3 font-display text-lg text-gold-lum">{t(lang, "security_state")}</h2>
-          <ul className="space-y-2 text-sm">
-            {security.map((s) => (
-              <li key={s.label} className="flex items-center gap-2">
-                {s.ok ? <CheckCircle2 size={16} className="text-valid" aria-label="OK" /> : <AlertTriangle size={16} className="text-risk" aria-label={es ? "Atención" : "Attention"} />}
-                {s.label}
-              </li>
+      {user?.isDemo && (
+        <section aria-label="Demo" className="rounded-2xl border border-dashed border-turquoise/30 p-5" data-testid="demo-welcome">
+          <p className="text-[11px] uppercase tracking-[0.3em] text-turquoise">{es ? "Demostración" : "Demonstration"}</p>
+          <h2 className="font-display text-lg text-gold-lum">{es ? "Expedientes ficticios de ejemplo" : "Fictitious sample files"}</h2>
+          <p className="mt-1 text-sm text-silver">{es ? "Datos 100 % ficticios para recorrer hallazgos, evidencias, cronología y correcciones. Todo se calcula en vivo." : "100% fictitious data to walk through findings, evidence, timeline and corrections. Everything is computed live."}</p>
+          <ul className="mt-3 grid gap-2 md:grid-cols-2">
+            {DEMO_CASES.map((c) => (
+              <li key={c.id}><Link href={`/review/${c.id}`} className="block rounded-lg border border-gold/20 p-3 text-sm text-silver hover:border-turquoise/60">{c.title[lang]}</Link></li>
             ))}
           </ul>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }
