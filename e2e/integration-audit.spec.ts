@@ -37,7 +37,7 @@ test("Integration audit: ES/EN switch, all nav links, and 9 agents reflect real 
   for (const id of ALL_AGENTS) {
     const card = page.getByTestId(`agent-${id}`);
     await expect(card).toBeVisible();
-    await expect(card).toContainText("Activo en ejecuciones previas");
+    await expect(card).toContainText(/Ejecutado \d+ vez/);
   }
 
   // 4. Verify all sidebar navigation links resolve cleanly

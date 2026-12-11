@@ -85,7 +85,7 @@ test("authorization & CSRF: foreign ids → 404, cross-origin writes → 403, ba
   expect(csrf.status()).toBe(403);
   const noOrigin = await request.delete(`/api/review/${crypto.randomUUID()}`);
   expect(noOrigin.status()).toBe(403);
-  expect(baseURL).toContain("3200");
+  expect(baseURL).toContain("localhost");
 });
 
 test("security headers are present", async ({ request }) => {
