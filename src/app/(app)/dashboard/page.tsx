@@ -16,6 +16,8 @@ import {
   Activity,
   Bot,
   ArrowUpRight,
+  Camera,
+  Upload,
 } from "lucide-react";
 import { currentUser, getLang } from "@/lib/auth";
 import { listAnalysesFor } from "@/store";
@@ -110,7 +112,17 @@ export default async function Dashboard() {
             </div>
 
             <div className="max-w-xl text-center lg:text-left">
-              <p className="text-[11px] uppercase tracking-[0.24em] text-jade">
+              <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-jade/45 bg-jade/10 px-3 py-1 text-[11px] font-medium text-jade">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-jade" aria-hidden />
+                  {es ? "Protección AEGIS activa" : "AEGIS protection active"}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/35 bg-obsidian/70 px-3 py-1 text-[11px] text-gold-lum">
+                  <ShieldCheck size={13} aria-hidden />
+                  {es ? "Antivirus jurídico" : "Legal antivirus"}
+                </span>
+              </div>
+              <p className="mt-3 text-[11px] uppercase tracking-[0.24em] text-jade">
                 {es ? "Centro de Mando Jurídico" : "Legal Command Center"}
               </p>
               <h1 className="mt-2 font-display text-2xl leading-tight gold-text md:text-4xl">
@@ -119,11 +131,34 @@ export default async function Dashboard() {
               <p className="mt-3 text-sm leading-relaxed text-silver md:text-base">
                 {t(lang, "hero_sub")}
               </p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3 lg:justify-start">
-                <Link href="/review/new" className="btn-gold inline-flex items-center gap-2 text-sm">
-                  <ShieldCheck size={17} aria-hidden />
-                  {t(lang, "hero_cta")}
+              {/* Three primary actions: Camera · Scanner · Upload */}
+              <div className="mt-6 grid gap-2.5 sm:grid-cols-3 lg:justify-items-start">
+                <Link
+                  href="/scan?cam=1"
+                  className="btn-gold inline-flex items-center justify-center gap-2 text-sm"
+                  data-testid="dash-action-camera"
+                >
+                  <Camera size={17} aria-hidden />
+                  {es ? "Cámara" : "Camera"}
                 </Link>
+                <Link
+                  href="/scan"
+                  className="btn-ghost inline-flex items-center justify-center gap-2 text-sm"
+                  data-testid="dash-action-scanner"
+                >
+                  <ScanLine size={16} aria-hidden />
+                  {es ? "Escáner" : "Scanner"}
+                </Link>
+                <Link
+                  href="/review/new"
+                  className="btn-ghost inline-flex items-center justify-center gap-2 text-sm"
+                  data-testid="dash-action-upload"
+                >
+                  <Upload size={16} aria-hidden />
+                  {es ? "Carga" : "Upload"}
+                </Link>
+              </div>
+              <div className="mt-3 flex flex-wrap justify-center gap-3 lg:justify-start">
                 <Link href="/documents" className="btn-ghost inline-flex items-center gap-2 text-sm">
                   <FileText size={16} aria-hidden />
                   {es ? "Ver expedientes" : "View files"}
