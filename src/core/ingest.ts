@@ -10,7 +10,7 @@ export const ALLOWED = {
 export type AllowedMime = keyof typeof ALLOWED;
 
 export class IngestError extends Error {
-  constructor(public code: "EMPTY" | "TOO_LARGE" | "TYPE" | "SIGNATURE" | "CORRUPT" | "EXT", message: string) {
+  constructor(public code: "EMPTY" | "TOO_LARGE" | "TYPE" | "SIGNATURE" | "CORRUPT" | "EXT" | "NO_TEXT", message: string) {
     super(message);
   }
 }

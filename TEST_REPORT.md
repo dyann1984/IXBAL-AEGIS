@@ -30,6 +30,7 @@ lint 0; tsc clean; build pass; npm audit 0; vitest 109 passed / 3 skipped; playw
 ## MISSION 005 (observed)
 vitest 110 passed/3 skipped; playwright 15 passed/1 skipped; lint 0; tsc clean; build OK; npm audit 0; check-prod-routes 19/19; validate-supabase 27/27 (anon+demo).
 
+<<<<<<< HEAD
 ## MISSION UI 002 (Obsidian Integration — branch `agent/antigravity/obsidian-integration`)
 - `npm run typecheck`: PASS
 - `npm run lint`: PASS
@@ -58,3 +59,14 @@ vitest 110 passed/3 skipped; playwright 15 passed/1 skipped; lint 0; tsc clean; 
 - Browser (in-app Chromium, localhost:3000, demo session): /dashboard shows protection pills + primary actions (Camara -> /scan?cam=1, Escaner -> /scan, Carga -> /review/new); /scan renders ScannerPanel + ScanRing + camera button; /agents shows 9 agents (IXBAL CORE, X-RAY, KIN, BALAM, CHRONOS, AH TZ'IB, HELIOS, RED TEAM, AEGIS); /studio renders; /review/d0000000-0000-4000-8000-000000000001 renders Resultados (Documento/Resultados tabs + floating IXBAL assistant); / renders pyramid-royal.jpg. All with 0 console errors.
 - Antigravity unsaved royal work protected first in commit `87c7f32` on `agent/antigravity/obsidian-royal` before any edit.
 - HOTFIX-VISUAL-001 (commits `08bf5dc` + `4d5264d`): root cause of the broken login layout was `PyramidScene` forcing `position: relative` on its root, which overrode the caller's `absolute` (Tailwind emits `.relative` after `.absolute`), dropping the scene into normal flow at the image's intrinsic height. Fix: position comes from the caller, `AuthScreen` now uses `min-h-[100dvh]`, background `absolute inset-0 z-0` with `object-cover`, content `z-10` vertically centered (logo left / form right), spacing tightened, warmer pyramid key light. `npx tsc --noEmit` PASS, `npm run lint` PASS, `npm run build` PASS (26 routes). Captures from `node scripts/hotfix001-login-shots.mjs` at 1920x1080, 1440x900, 1366x768 and 390x844 in `docs/screenshots/hotfix001/`: form fully inside the first screen and `scrollHeight <= innerHeight` at every size, background computed `position: absolute` / `object-fit: cover`.
+=======
+## MISSION 007 (observed)
+vitest 112/3 skipped; playwright 15 passed/1 skipped; cloud e2e (deployed Preview) 6 passed; validate-supabase 52/52; check-prod-routes 19/19; lint 0; tsc clean; build OK; npm audit 0.
+
+
+## OPERATION PHOENIX (branch feat/phoenix-ui)
+- New Preview (NOT production): https://ixbal-aegis-5kh803iin-dyann1984s-projects.vercel.app (previous rc.3 Preview ixbal-aegis-pwlbc8amd... untouched).
+- Delivered: browser camera + multi-page capture/crop/rotate/contrast/PDF; Tesseract.js OCR in the browser (self-hosted in public/tesseract, Web Worker, cancel, progress); transient legal scan `/scan` (nothing stored); antivirus dashboard (ACTIVAR PROTECCION AEGIS runs real readiness checks) and verdict panel (VER ERRORES / VER EVIDENCIAS / CORREGIR / DESCARGAR); agent command center with per-agent avatars and real run stats; floating IXBAL avatar chat; new horizontal logo; textured pyramid/jungle scene; Doc Studio quick-action bar.
+- Verified: vitest 112 pass/3 skip; local Playwright 19 pass/1 skip; check-prod-routes 19/19; cloud Playwright on the new Preview 12/12 (camera with fake device, browser OCR 65 chars 96%, photographed contract -> 6 findings, demo + chat, two-user Supabase isolation, auth dashboard/agents/studio/scanner).
+- Honest limits: reference images docs/reference/*.webp were NOT in the repo, so visual fidelity to them is NOT certified (original vector art only). Real-phone camera not tested (fake device only). No Gemini/Claude key exists: deterministic + HELIOS only. Server-side OCR on Vercel still disabled (browser OCR is the cloud path). KIN consults official sources only via HELIOS in local-private/hybrid modes; copy corrected.
+>>>>>>> 57eca06

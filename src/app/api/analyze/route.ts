@@ -57,6 +57,7 @@ export async function POST(req: Request) {
           signal: req.signal,
           onProgress: (p) => send({ t: "stage", stage: p.stage, page: p.page, of: p.of }),
         });
+        if (doc.pages.every((p) => p.text.trim().length === 0)) throw new IngestError("NO_TEXT", "El documento no tiene capa de texto (parece escaneado).");
         send({ t: "stage", stage: "analyze" });
         const selection = await selectProvider(mode, { externalConsent, signal: req.signal });
         if (mode !== "deterministic") send({ t: "stage", stage: "ai", provider: selection.provider?.id ?? null, model: selection.provider?.model ?? null, reason: selection.reason });
@@ -69,7 +70,7 @@ export async function POST(req: Request) {
       } catch (e) {
         const msg = e instanceof IngestError ? e.message : "No se pudo procesar el documento.";
         if (!(e instanceof IngestError)) safeLog("analysis.error", { message: e instanceof Error ? e.message : "unknown" });
-        send({ t: "error", error: msg });
+        send({ t: "error", error: msg, code: e instanceof IngestError ? e.code : "FAIL" });
       } finally { ctrl.close(); }
     },
   });

@@ -1,177 +1,79 @@
-import { ArrowRight, Cpu } from "lucide-react";
-import { getLang, requireUser } from "@/lib/auth";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { AGENT_META, AgentAvatar, type AgentKey } from "@/components/AgentAvatar";
+import { requireUser } from "@/lib/auth";
 import { listAnalysesFor } from "@/store";
-import { AgentCard, type AgentSpec } from "@/components/ui/AgentCard";
-import { FadeIn, StaggerGrid, StaggerItem } from "@/components/ui/MotionPrimitives";
 
-const CATALOG: AgentSpec[] = [
-  {
-    id: "ixbal-core",
-    name: "IXBAL CORE",
-    specialty: { es: "Orquestación", en: "Orchestration" },
-    role: {
-      es: "Clasifica el documento, selecciona agentes, consolida hallazgos y calcula el índice orientativo.",
-      en: "Classifies the document, dispatches agents, consolidates findings and computes the indicative index.",
-    },
-    hue: "#C6A15B",
-  },
-  {
-    id: "xray",
-    name: "X-RAY",
-    specialty: { es: "Estructura y lógica", en: "Structure & logic" },
-    role: {
-      es: "Detecta contradicciones, numeración rota, campos incompletos y referencias cruzadas.",
-      en: "Detects contradictions, broken numbering, incomplete fields and cross-references.",
-    },
-    hue: "#35C6A0",
-  },
-  {
-    id: "kin",
-    name: "KIN",
-    specialty: { es: "Marco normativo", en: "Statutory refs" },
-    role: {
-      es: "Identifica citas legales y jurisdicción; enlaza con HELIOS cuando se consultan fuentes oficiales.",
-      en: "Identifies legal citations and jurisdiction; pairs with HELIOS when official sources are queried.",
-    },
-    hue: "#E5C98B",
-  },
-  {
-    id: "balam",
-    name: "BALAM",
-    specialty: { es: "Riesgo contractual", en: "Contractual risk" },
-    role: {
-      es: "Señala indicadores de riesgo o desequilibrio contractual (no confirma fraude ni invalidez).",
-      en: "Flags contractual risk or imbalance indicators (does not confirm fraud or invalidity).",
-    },
-    hue: "#E85D65",
-  },
-  {
-    id: "chronos",
-    name: "CHRONOS",
-    specialty: { es: "Cronología forense", en: "Forensic timeline" },
-    role: {
-      es: "Extrae fechas, ordena eventos y detecta contradicciones temporales (lectura preliminar).",
-      en: "Extracts dates, orders events and detects temporal contradictions (preliminary reading).",
-    },
-    hue: "#35C6A0",
-  },
-  {
-    id: "ahtzib",
-    name: "AH TZ’IB",
-    specialty: { es: "Concordancia y estilo", en: "Agreement & style" },
-    role: {
-      es: "Revisa concordancia y ortografía mecánica sin alterar hechos ni obligaciones.",
-      en: "Checks grammatical agreement and mechanical spelling without altering facts or obligations.",
-    },
-    hue: "#F5F1E8",
-  },
-  {
-    id: "helios",
-    name: "HELIOS",
-    specialty: { es: "Verificación oficial", en: "Official evidence" },
-    role: {
-      es: "Recupera evidencia en fuentes oficiales permitidas mediante fetch SSRF-safe y trazabilidad.",
-      en: "Retrieves evidence from allowlisted official sources via SSRF-safe fetch with provenance.",
-    },
-    hue: "#E5C98B",
-  },
-  {
-    id: "redteam",
-    name: "RED TEAM",
-    specialty: { es: "Auditoría adversarial", en: "Adversarial audit" },
-    role: {
-      es: "Audita hallazgos de forma independiente: puede degradar, objetar o rechazar falsos positivos.",
-      en: "Independently audits findings: may downgrade, dissent on or reject false positives.",
-    },
-    hue: "#E85D65",
-  },
-  {
-    id: "aegis",
-    name: "AEGIS",
-    specialty: { es: "Seguridad documental", en: "Document security" },
-    role: {
-      es: "Detecta intentos de inyección de instrucciones dirigidas a IA dentro de documentos no confiables.",
-      en: "Detects prompt-injection attempts embedded inside untrusted document text.",
-    },
-    hue: "#35C6A0",
-  },
+// Maps catalogue entries to the agent ids stored in real runs/findings.
+const ORDER: { key: AgentKey; ids: string[] }[] = [
+  { key: "ixbal", ids: ["ixbal-core", "ixbal", "core"] },
+  { key: "xray", ids: ["xray"] },
+  { key: "kin", ids: ["kin"] },
+  { key: "balam", ids: ["balam"] },
+  { key: "chronos", ids: ["chronos"] },
+  { key: "ahtzib", ids: ["ahtzib"] },
+  { key: "helios", ids: ["helios"] },
+  { key: "redteam", ids: ["redteam"] },
+  { key: "aegis", ids: ["aegis"] },
 ];
-
-const PIPELINE_STEPS = {
-  es: [
-    "Documento (no confiable)",
-    "IXBAL CORE",
-    "6 Agentes en paralelo",
-    "HELIOS",
-    "RED TEAM",
-    "Revisión humana",
-  ],
-  en: [
-    "Document (untrusted)",
-    "IXBAL CORE",
-    "6 Agents in parallel",
-    "HELIOS",
-    "RED TEAM",
-    "Human review",
-  ],
-};
 
 export default async function Agents() {
   const user = await requireUser();
-  const lang = await getLang();
-  const es = lang === "es";
   const analyses = await listAnalysesFor(user);
   const runs = analyses.flatMap((a) => a.runs);
+  const findings = analyses.flatMap((a) => a.findings);
+  const sources = analyses.filter((a) => a.mode !== "deterministic").length;
 
   return (
-    <div className="space-y-6">
-      <FadeIn>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.22em] text-jade">
-              {es ? "Arquitectura Multiagente" : "Multi-Agent Architecture"}
-            </p>
-            <h1 className="mt-1 font-display text-3xl gold-text">
-              {es ? "Agentes IXBAL" : "IXBAL Agents"}
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm text-silver">
-              {es
-                ? `Estados calculados únicamente a partir de las ejecuciones reales almacenadas (${analyses.length} análisis). No se muestra actividad simulada.`
-                : `States computed strictly from stored real runs (${analyses.length} analyses). No simulated activity is shown.`}
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-gold/25 bg-deep/80 px-3 py-1.5 text-xs text-gold-lum">
-            <Cpu size={14} className="text-jade" aria-hidden />
-            {es ? "9 agentes especializados" : "9 specialized agents"}
-          </span>
-        </div>
-      </FadeIn>
+    <div className="space-y-6" data-testid="agents-center">
+      <header>
+        <h1 className="font-display text-3xl gold-text">Centro de mando de agentes</h1>
+        <p className="mt-2 max-w-3xl text-sm text-silver">
+          IXBAL coordina a los agentes. Todo lo que aparece se calcula a partir de {analyses.length} análisis y {runs.length} ejecuciones reales almacenadas: no hay actividad simulada.
+          En modo determinista los agentes usan reglas y el catálogo local; la verificación contra fuentes oficiales (KIN + HELIOS, Cámara de Diputados) se activa en los modos local-privado e híbrido ({sources} análisis lo usaron).
+          Ningún modelo generativo está conectado en el despliegue en la nube.
+        </p>
+      </header>
 
-      {/* Pipeline Flow */}
-      <div
-        className="bento-card flex flex-wrap items-center gap-2 p-4 text-xs"
-        aria-label={es ? "Flujo de comunicación" : "Communication pipeline"}
-      >
-        {PIPELINE_STEPS[lang].map((step, i, arr) => (
-          <span key={step} className="flex items-center gap-2">
-            <span className="rounded-lg border border-gold/30 bg-obsidian/70 px-2.5 py-1 text-ivory">
-              {step}
-            </span>
-            {i < arr.length - 1 && (
-              <ArrowRight size={14} className="text-jade" aria-hidden />
-            )}
-          </span>
+      <div className="stone flex flex-wrap items-center gap-2 p-4 text-xs" aria-label="Flujo de comunicación">
+        {["Documento (dato no confiable)", "AEGIS (higiene)", "IXBAL", "X-RAY · CHRONOS · KIN · BALAM · AH TZ’IB", "HELIOS", "RED TEAM", "Revisión humana"].map((s, i, arr) => (
+          <span key={s} className="flex items-center gap-2"><span className="rounded border border-gold/40 px-2 py-1">{s}</span>{i < arr.length - 1 && <ArrowRight size={14} className="text-turquoise" aria-hidden />}</span>
         ))}
       </div>
 
-      {/* Agents Grid */}
-      <StaggerGrid className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {CATALOG.map((spec) => (
-          <StaggerItem key={spec.id} className="flex">
-            <AgentCard spec={spec} runs={runs} lang={lang} />
-          </StaggerItem>
-        ))}
-      </StaggerGrid>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {ORDER.map(({ key, ids }) => {
+          const m = AGENT_META[key];
+          const mine = runs.filter((r) => ids.includes(r.agent));
+          const done = mine.filter((r) => r.status === "completed");
+          const errors = mine.filter((r) => ["failed", "timeout", "cancelled"].includes(r.status));
+          const fs = findings.filter((f) => ids.includes(f.agent));
+          const ev = fs.reduce((s, f) => s + f.evidence.length, 0);
+          const last = mine.map((r) => r.startedAt).sort().at(-1);
+          const avg = done.length ? Math.round(done.reduce((s, r) => s + r.durationMs, 0) / done.length) : null;
+          const active = mine.length > 0;
+          return (
+            <Link key={key} href={`/agents/${key}`} aria-label={`Abrir espacio de trabajo de ${m.name}`} className="stone relative block overflow-hidden p-4 text-sm transition hover:border-turquoise/70 hover:shadow-[0_0_30px_-8px_#00d9d0]" data-testid={`agent-${key === "xray" ? "xray" : key === "ixbal" ? "ixbal-core" : key}`} style={{ boxShadow: `0 0 0 1px ${m.hue}33, 0 10px 40px -20px ${m.hue}88` }}>
+              <div className="flex items-center gap-3">
+                <AgentAvatar agent={key} size={68} />
+                <div className="min-w-0">
+                  <h2 className="font-display text-xl" style={{ color: m.hue }}>{m.name}</h2>
+                  <p className="text-xs text-silver">{m.title}</p>
+                  <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-silver/70"><span aria-hidden className={`h-2 w-2 rounded-full ${active ? "bg-turquoise" : "bg-white/20"}`} />{active ? `Ejecutado ${mine.length} vez/veces` : "Sin ejecuciones registradas"}</p>
+                </div>
+              </div>
+              <p className="mt-3 text-xs text-silver">{m.specialty}</p>
+              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-silver/80">
+                <dt>Hallazgos emitidos</dt><dd>{fs.length || mine.reduce((s, r) => s + r.findings, 0)}</dd>
+                <dt>Evidencias vinculadas</dt><dd>{ev}</dd>
+                <dt>Duración media</dt><dd>{avg === null ? "—" : `${avg} ms`}</dd>
+                <dt>Errores observados</dt><dd>{errors.length}</dd>
+                <dt>Actividad reciente</dt><dd>{last ? new Date(last).toLocaleString("es-MX") : "—"}</dd>
+              </dl>
+            <p className="mt-3 text-right text-xs text-turquoise">Abrir espacio de trabajo →</p></Link>
+          );
+        })}
+      </div>
     </div>
   );
 }

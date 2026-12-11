@@ -204,3 +204,48 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ===== OPERATION OBSIDIAN ===== */
+.stone {
+  position: relative;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .6  0 0 0 0 .8  0 0 0 0 .8  0 0 0 .09 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>"),
+    linear-gradient(160deg, color-mix(in srgb, var(--petrol) 85%, transparent), color-mix(in srgb, var(--obsidian) 92%, transparent));
+  border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold-lum) 25%, transparent), inset 0 0 60px #00000066, 0 18px 50px -24px #000;
+}
+.stone::before, .stone::after {
+  content: ""; position: absolute; width: 22px; height: 22px; pointer-events: none;
+  border: 2px solid var(--gold); opacity: .75;
+}
+.stone::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; }
+.stone::after { bottom: 8px; right: 8px; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; }
+
+.action-tile {
+  display: flex; flex-direction: column; align-items: center; gap: .55rem; text-align: center;
+  padding: 1.1rem .8rem; border-radius: 14px; font-weight: 600; letter-spacing: .04em; font-size: .82rem;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--jade) 90%, transparent), color-mix(in srgb, var(--obsidian) 95%, transparent));
+  border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent);
+  transition: transform .15s, border-color .15s, box-shadow .15s; min-height: 112px; justify-content: center; cursor: pointer;
+}
+.action-tile:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--turquoise); box-shadow: 0 0 28px -8px var(--turquoise); }
+.action-tile:disabled { opacity: .6; cursor: wait; }
+.action-tile .ico { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: var(--turquoise);
+  background: radial-gradient(circle, color-mix(in srgb, var(--turquoise) 22%, transparent), transparent 70%); border: 1px solid color-mix(in srgb, var(--turquoise) 45%, transparent); }
+.action-tile.primary { background: linear-gradient(180deg, var(--gold-lum), var(--gold)); color: var(--obsidian); border-color: var(--gold-lum); }
+.action-tile.primary .ico { color: var(--obsidian); border-color: #0006; background: #ffffff33; }
+
+@keyframes aegis-spin { to { transform: rotate(360deg); } }
+@keyframes aegis-spin-r { to { transform: rotate(-360deg); } }
+.ring-spin { transform-origin: 50% 50%; animation: aegis-spin 9s linear infinite; }
+.ring-spin-r { transform-origin: 50% 50%; animation: aegis-spin-r 14s linear infinite; }
+
+.jade-sheen { background: radial-gradient(900px 400px at 15% 0%, color-mix(in srgb, var(--turquoise) 10%, transparent), transparent 60%), radial-gradient(700px 400px at 100% 100%, color-mix(in srgb, var(--gold) 8%, transparent), transparent 60%); }
+.panel {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .6  0 0 0 0 .8  0 0 0 0 .8  0 0 0 .07 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>"),
+    linear-gradient(160deg, color-mix(in srgb, var(--petrol) 80%, transparent), color-mix(in srgb, var(--obsidian) 90%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold-lum) 18%, transparent), inset 0 0 40px #00000055, 0 12px 40px -22px #000;
+}
+.stone-frame { border-image: none; }

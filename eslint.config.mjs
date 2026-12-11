@@ -17,6 +17,7 @@ const eslintConfig = defineConfig([
     ".aegis-local/**",
     "test-results/**",
     "playwright-report/**",
+    "public/pdfjs/**",
     "public/tesseract/**",
   ]),
 ]);
