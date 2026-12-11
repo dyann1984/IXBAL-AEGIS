@@ -26,3 +26,6 @@ MISSION 001 results (earlier): 6 unit tests passed; build passed.
 
 ## MISSION 004 (observed)
 lint 0; tsc clean; build pass; npm audit 0; vitest 109 passed / 3 skipped; playwright 12 passed / 1 skipped (live opt-in); `node scripts/check-prod-routes.mjs`: PASS 19/19. New: tests/studio.test.ts (DOCX/PDF export+import, merge/split/rotate/reorder/delete, original intact, diff, accepted corrections in exported PDF, report, ICS, cloud static checks, provider env), e2e/mission4.spec.ts (full flow to corrected PDF; PDF tools).
+
+## MISSION 005 (observed)
+vitest 110 passed/3 skipped; playwright 15 passed/1 skipped; lint 0; tsc clean; build OK; npm audit 0; check-prod-routes 19/19; validate-supabase 27/27 (anon+demo).

@@ -14,3 +14,6 @@ Verdict: NO-GO for production while persistent per-user isolation (RLS for uploa
 
 ## Addendum M004
 New routes /api/studio/import, /api/studio/improve, /api/chronos/ics are behind guard() and in the production route check (19/19 blocked with bypass env). Exports run in the browser (no server disk). Visual signature is labelled not an advanced electronic signature. Cloud runtime never contacts Ollama. Supabase RLS for uploads still NOT validated; no service-role key was used or exposed.
+
+## Addendum M005
+Editor HTML sanitised (allowlist). Security Center shows real data only. Supabase anon+demo isolation validated live (27 checks). Two-user isolation NOT validated. See SECURITY_AUDIT_REPORT.md.

@@ -207,3 +207,14 @@ describe("provider selection by environment", () => {
     } finally { if (old.v === undefined) delete process.env.VERCEL; else process.env.VERCEL = old.v; if (old.a) process.env.ANTHROPIC_API_KEY = old.a; if (old.g) process.env.GEMINI_API_KEY = old.g; }
   });
 });
+
+describe("editor XSS sanitiser", () => {
+  it("drops scripts, handlers, links, iframes and styles; keeps text and bold", async () => {
+    const { sanitizeHtml } = await import("@/studio/blocks");
+    const out = sanitizeHtml('<p onclick="x()">hola <b>mundo</b></p><img src=x onerror="alert(1)"><script>alert(2)</script><a href="javascript:alert(3)">link</a><iframe src="//evil"></iframe><p style="x">fin</p>');
+    expect(out).not.toMatch(/onerror|onclick|<script|<img|<a |<iframe|javascript:|style=/i);
+    expect(out).toContain("<b>mundo</b>");
+    expect(out).toContain("fin");
+    expect(sanitizeHtml("&lt;img src=x onerror=alert(1)&gt;")).not.toContain("<img");
+  });
+});

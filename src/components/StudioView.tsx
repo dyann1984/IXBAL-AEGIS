@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Bold, Check, FileDown, FilePlus2, FileText, Heading1, Heading2, Italic, List, Redo2, RotateCw, Save, Trash2, Undo2, Upload, X } from "lucide-react";
 import type { Analysis } from "@/core/types";
 import type { DecisionMap } from "@/core/corrections";
-import { blocksToHtml, blocksToText, htmlToBlocks, textToBlocks } from "@/studio/blocks";
+import { blocksToHtml, blocksToText, htmlToBlocks, sanitizeHtml, textToBlocks } from "@/studio/blocks";
 import { buildLegalDiff, compareDocs, correctedText, type Seg } from "@/studio/diff";
 import { blocksToDocx, blocksToPdf, PDF_TO_WORD_WARNING, WORD_TO_PDF_WARNING } from "@/studio/export";
 import { addNote, addVisualSignature, deletePages, highlight, mergePdfs, pageCount, reorderPages, rotatePages, splitPdf, VISUAL_SIGNATURE_LABEL } from "@/studio/pdfops";
@@ -37,7 +37,7 @@ export function StudioView({ analyses, current, readOnlyDemo }: Props) {
   useEffect(() => {
     if (!editor.current) return;
     const draft = localStorage.getItem(storeKey);
-    editor.current.innerHTML = draft ?? blocksToHtml(textToBlocks(originalText));
+    editor.current.innerHTML = draft ? sanitizeHtml(draft) : blocksToHtml(textToBlocks(originalText));
   }, [storeKey, originalText]);
   const html = () => editor.current?.innerHTML ?? "";
   const onInput = () => { setStatus({ kind: "warn", text: "Cambios sin guardar" }); };
@@ -200,7 +200,7 @@ export function StudioView({ analyses, current, readOnlyDemo }: Props) {
             {tabBtn("editor", "Editor")}{tabBtn("pdf", "PDF")}{tabBtn("diff", "AEGIS Legal Diff")}{tabBtn("compare", "Comparar")}{tabBtn("report", "Reporte")}
           </div>
           <div className={tab === "editor" ? "" : "hidden"}>
-            <div ref={editor} contentEditable suppressContentEditableWarning onInput={onInput} className="prose-doc min-h-[50vh] rounded bg-black/20 p-4 leading-relaxed outline-none focus:ring-1 focus:ring-turquoise [&_h1]:mb-2 [&_h1]:font-display [&_h1]:text-2xl [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-xl [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6" data-testid="editor" aria-label="Editor de documento" role="textbox" aria-multiline />
+            <div ref={editor} contentEditable suppressContentEditableWarning onInput={onInput} onPaste={(e) => { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); }} onDrop={(e) => e.preventDefault()} className="prose-doc min-h-[50vh] rounded bg-black/20 p-4 leading-relaxed outline-none focus:ring-1 focus:ring-turquoise [&_h1]:mb-2 [&_h1]:font-display [&_h1]:text-2xl [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-xl [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-6" data-testid="editor" aria-label="Editor de documento" role="textbox" aria-multiline />
             <p className="mt-1 text-[11px] text-silver/60">El texto original no se sobrescribe: las exportaciones son copias nuevas. Edición de texto original de PDF no soportada; los PDF se manipulan por páginas.</p>
           </div>
 
@@ -316,7 +316,7 @@ export function StudioView({ analyses, current, readOnlyDemo }: Props) {
               <p><Diff segs={compareDocs(improve.original, improve.rewrite).segments} /></p>
               <p className="text-silver/70">{improve.notes}</p>
               {!improve.ok && <p className="text-risk">Advertencia: cifras/fechas no coinciden con el original. Revise con cuidado.</p>}
-              <div className="mt-1 flex gap-1"><button className="btn-gold px-2 py-0.5" onClick={() => { if (editor.current) { editor.current.innerHTML = editor.current.innerHTML.replace(improve.original.replace(/&/g, "&amp;"), improve.rewrite.replace(/&/g, "&amp;")); onInput(); } setImprove(null); }}>Aceptar</button><button className="btn-ghost px-2 py-0.5" onClick={() => setImprove(null)}>Descartar</button></div>
+              <div className="mt-1 flex gap-1"><button className="btn-gold px-2 py-0.5" onClick={() => { if (editor.current) { editor.current.innerHTML = sanitizeHtml(editor.current.innerHTML.replace(improve.original.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), () => improve.rewrite.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"))); onInput(); } setImprove(null); }}>Aceptar</button><button className="btn-ghost px-2 py-0.5" onClick={() => setImprove(null)}>Descartar</button></div>
             </section>
           )}
         </aside>

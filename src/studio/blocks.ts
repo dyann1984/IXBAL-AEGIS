@@ -57,3 +57,7 @@ export function blocksToHtml(bs: Block[]): string {
     return `<${tag}>${inner}</${tag}>`;
   }).join("");
 }
+
+/** Allowlist sanitiser: parses arbitrary HTML into the neutral block model (p/h1-3/li/quote + bold/italic) and re-renders it escaped.
+ *  Scripts, event-handler attributes, links, iframes and styles cannot survive the round trip. */
+export const sanitizeHtml = (raw: string): string => blocksToHtml(htmlToBlocks(raw));

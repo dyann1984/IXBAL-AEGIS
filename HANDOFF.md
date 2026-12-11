@@ -19,3 +19,6 @@ Next (time attack): Doc Studio (Word->PDF, PDF edit, export), Vercel deploy prep
 Doc Studio (/studio), PDF/DOCX export, PDF ops, Legal Diff, report PDF/DOCX, CHRONOS calendar + ICS, cloud-aware provider selection, vercel.json + docs/VERCEL_READINESS.md. Libraries are pure and browser-safe under src/studio/. Read MISSION_004_FINAL_REPORT.md for blockers.
 Supabase: infra session owns it (worktree L:\IXBAL AEGIS-infra, branch agent/claude/supabase-infra). Merge its migrations only after review; then wire analyze/save to Supabase and run scripts/validate-supabase.mjs on a TEST project.
 Next: persistence for normal users, progressive AI results, visual audit when reference images are provided, Vercel deployment (needs user authorization).
+
+## MISSION 005 handoff (branch release/ixbal-aegis-v1)
+Integrated infra branch; migration 0005 pending on live DB; two-user validation needs test users (env TEST_USER_A_*/B_*); cloud AI needs keys; user persistence + direct upload not built. Design worktree (agent/antigravity/premium-ui) has uncommitted UI changes - merge only after inspection.

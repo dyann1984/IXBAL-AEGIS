@@ -1,15 +1,79 @@
-import { PlannedPage } from "@/components/PlannedPage";
-import { getLang } from "@/lib/auth";
+import { getLang, requireUser, userSupabase } from "@/lib/auth";
+import { getPublicConfig } from "@/lib/env";
+import { localModeEnabled } from "@/store/local";
+import { listAnalysesFor } from "@/store";
+import { runtimeEnv } from "@/providers/manager";
 
+// AEGIS Security Center: shows ONLY facts this deployment can observe. No attack counters, no protection percentages.
 export default async function Page() {
-  const lang = await getLang();
-  const es = lang === "es";
+  const user = await requireUser();
+  const es = (await getLang()) === "es";
+  const cfg = getPublicConfig();
+  const local = localModeEnabled();
+  const runtime = runtimeEnv();
+  const analyses = await listAnalysesFor(user);
+
+  let quota: string = es ? "No disponible en este modo" : "Not available in this mode";
+  let events: { when: string; kind: string; severity: string }[] | null = null;
+  if (!user.devBypass) {
+    const sb = await userSupabase();
+    if (sb) {
+      const day = new Date().toISOString().slice(0, 10);
+      const q = await sb.from("ai_usage").select("calls").eq("day", day).maybeSingle();
+      if (!q.error) quota = es ? `${q.data?.calls ?? 0} llamada(s) de IA usadas hoy (UTC); el límite lo decide la base de datos` : `${q.data?.calls ?? 0} AI call(s) used today (UTC); the limit is enforced by the database`;
+      const ev = await sb.from("security_events").select("created_at,kind,severity").order("created_at", { ascending: false }).limit(10);
+      if (!ev.error) events = (ev.data ?? []).map((r) => ({ when: r.created_at, kind: r.kind, severity: r.severity }));
+    }
+  }
+
+  const row = "flex justify-between gap-4 border-b border-white/5 py-1.5 text-sm";
+  const L = (a: string, b: string) => (es ? a : b);
   return (
-    <PlannedPage
-      lang={lang}
-      title={es ? "Seguridad AEGIS" : "AEGIS Security"}
-      mission="MISSION 005"
-      description={es ? "Auditoría, eventos de seguridad, privacidad y retención." : "Audit trail, security events, privacy and retention."}
-    />
+    <div className="space-y-4" data-testid="security-center">
+      <h1 className="font-display text-3xl gold-text">{L("Seguridad AEGIS", "AEGIS Security")}</h1>
+      <p className="max-w-3xl text-sm text-silver">{L("Solo se muestran hechos observables de este despliegue. No hay contadores de ataques ni porcentajes de protección: ningún sistema es invulnerable.", "Only facts observable in this deployment are shown. There are no attack counters or protection percentages: no system is invulnerable.")}</p>
+      <div className="grid gap-4 md:grid-cols-2">
+        <section className="panel p-4" aria-label="session">
+          <h2 className="mb-2 font-display text-lg text-gold">{L("Sesión", "Session")}</h2>
+          <div className={row}><span>{L("Cuenta", "Account")}</span><span>{user.devBypass ? L("Desarrollo local (sin autenticación)", "Local development (no auth)") : user.email ?? "—"}</span></div>
+          <div className={row}><span>{L("Tipo", "Type")}</span><span>{user.isDemo ? L("Demo del jurado (aislada, sin guardar documentos)", "Jury demo (isolated, no document storage)") : L("Usuario", "User")}</span></div>
+          <div className={row}><span>{L("Autenticación configurada", "Auth configured")}</span><span>{cfg.supabaseConfigured ? "Supabase" : L("No", "No")}</span></div>
+          <div className={row}><span>{L("Cuota de IA", "AI quota")}</span><span className="text-right">{quota}</span></div>
+        </section>
+        <section className="panel p-4" aria-label="storage">
+          <h2 className="mb-2 font-display text-lg text-gold">{L("Almacenamiento y entorno", "Storage and runtime")}</h2>
+          <div className={row}><span>{L("Entorno de ejecución", "Runtime")}</span><span>{runtime === "cloud" ? "cloud (Vercel)" : "local"}</span></div>
+          <div className={row}><span>{L("Persistencia de documentos", "Document persistence")}</span><span className="text-right">{local ? L("Disco local de esta máquina (.aegis-local)", "Local disk (.aegis-local)") : L("No habilitada para usuarios normales todavía", "Not yet enabled for normal users")}</span></div>
+          <div className={row}><span>{L("Documentos analizados", "Analysed documents")}</span><span>{analyses.length}</span></div>
+          <div className={row}><span>{L("Proveedor de IA", "AI provider")}</span><span className="text-right">{runtime === "cloud" ? L("Determinista + HELIOS (IA solo con clave y consentimiento)", "Deterministic + HELIOS (AI only with key and consent)") : L("Determinista + HELIOS; Ollama local opcional", "Deterministic + HELIOS; optional local Ollama")}</span></div>
+        </section>
+      </div>
+      <section className="panel p-4" aria-label="integrity">
+        <h2 className="mb-2 font-display text-lg text-gold">{L("Integridad documental (SHA-256 del original)", "Document integrity (original SHA-256)")}</h2>
+        {analyses.length === 0 ? <p className="text-sm text-silver">{L("Aún no hay documentos analizados.", "No analysed documents yet.")}</p> : (
+          <ul className="space-y-1 text-xs" data-testid="integrity-list">
+            {analyses.slice(0, 15).map((a) => (
+              <li key={a.id} className="flex flex-wrap justify-between gap-2 border-b border-white/5 py-1"><span>{a.documentName} · {a.createdAt.slice(0, 19).replace("T", " ")}</span><code className="break-all text-turquoise">{a.sha256}</code></li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="panel p-4" aria-label="events">
+        <h2 className="mb-2 font-display text-lg text-gold">{L("Registro de eventos de seguridad", "Security event log")}</h2>
+        {events === null ? <p className="text-sm text-silver">{L("Este modo no mantiene un registro persistente de eventos. No se muestra ninguna cifra.", "This mode keeps no persistent event log. No figures are shown.")}</p>
+          : events.length === 0 ? <p className="text-sm text-silver">{L("Sin eventos registrados para su cuenta.", "No events recorded for your account.")}</p>
+          : <ul className="text-xs">{events.map((e, i) => <li key={i} className="border-b border-white/5 py-1">{e.when} · {e.severity} · {e.kind}</li>)}</ul>}
+      </section>
+      <section className="panel p-4 text-sm text-silver" aria-label="controls">
+        <h2 className="mb-2 font-display text-lg text-gold">{L("Controles activos (verificables en el código y en pruebas)", "Active controls (verifiable in code and tests)")}</h2>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>{L("Rutas privadas protegidas en el servidor; el bypass de desarrollo se ignora en producción (script scripts/check-prod-routes.mjs).", "Private routes protected server-side; the dev bypass is ignored in production (scripts/check-prod-routes.mjs).")}</li>
+          <li>{L("CSRF por origen, límites de tasa y validación de archivos por firma binaria.", "Origin-based CSRF, rate limits and binary-signature file validation.")}</li>
+          <li>{L("Salida HTTP solo por el módulo HELIOS con lista blanca y protección SSRF; sin saltar errores TLS (DOF no disponible).", "Outbound HTTP only through the HELIOS fetcher with allowlist and SSRF guards; TLS errors are never bypassed (DOF unavailable).")}</li>
+          <li>{L("Los documentos son datos no confiables; la salida de IA se valida y nunca se marca VERIFIED.", "Documents are untrusted data; AI output is validated and never marked VERIFIED.")}</li>
+          <li>{L("Auditoría: el estado de validación RLS se registra en docs/evidence/supabase-validation.json.", "Audit: RLS validation status is recorded in docs/evidence/supabase-validation.json.")}</li>
+        </ul>
+      </section>
+    </div>
   );
 }

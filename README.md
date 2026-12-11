@@ -13,3 +13,6 @@ npm run lint && npm run typecheck && npm test && npm run build
 Windows and Debian compatible (no OS-specific scripts).
 
 IXBAL AEGIS does not replace a legal professional and does not guarantee judicial outcomes.
+
+## Release candidate v1.0.0-rc.1
+See MISSION_005_FINAL_REPORT.md, SECURITY_AUDIT_REPORT.md, CLOUD_VALIDATION_REPORT.md, RELEASE_CHECKLIST.md, JURY_ACCESS.md. Verdict: GO FOR PUBLIC DEMO / NO-GO FOR GENERAL PRODUCTION.

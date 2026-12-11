@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-11T18:29:43.131Z",
+  "at": "2026-12-11T18:42:32.957Z",
   "aggregate": {
     "all": {
       "docs": 36,
@@ -18,7 +18,7 @@
       "citationStatusAccuracy": 0,
       "citationKeys": 20,
       "medianMs": 2,
-      "maxMs": 56,
+      "maxMs": 53,
       "fellBackToDeterministic": 36
     },
     "dev": {
@@ -38,7 +38,7 @@
       "citationStatusAccuracy": 0,
       "citationKeys": 12,
       "medianMs": 2,
-      "maxMs": 56,
+      "maxMs": 53,
       "fellBackToDeterministic": 18
     },
     "eval": {
@@ -58,7 +58,7 @@
       "citationStatusAccuracy": 0,
       "citationKeys": 8,
       "medianMs": 2,
-      "maxMs": 9,
+      "maxMs": 6,
       "fellBackToDeterministic": 18
     }
   },
@@ -81,7 +81,7 @@
       "locationTotal": 5,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 56,
+      "ms": 53,
       "mode": "deterministic"
     },
     {
@@ -102,7 +102,7 @@
       "locationTotal": 5,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 9,
+      "ms": 6,
       "mode": "deterministic"
     },
     {
@@ -163,7 +163,7 @@
       "locationTotal": 5,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 4,
+      "ms": 3,
       "mode": "deterministic"
     },
     {
@@ -182,7 +182,7 @@
       "locationTotal": 4,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 4,
+      "ms": 2,
       "mode": "deterministic"
     },
     {
@@ -222,7 +222,7 @@
       "locationTotal": 5,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 3,
+      "ms": 2,
       "mode": "deterministic"
     },
     {
@@ -262,7 +262,7 @@
       "locationTotal": 5,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 4,
+      "ms": 5,
       "mode": "deterministic"
     },
     {
@@ -283,7 +283,7 @@
       "locationTotal": 5,
       "citationExpected": 2,
       "citationStatusOk": 0,
-      "ms": 4,
+      "ms": 2,
       "mode": "deterministic"
     },
     {
@@ -366,7 +366,7 @@
       "locationTotal": 4,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 1,
+      "ms": 2,
       "mode": "deterministic"
     },
     {
@@ -406,7 +406,7 @@
       "locationTotal": 4,
       "citationExpected": 0,
       "citationStatusOk": 0,
-      "ms": 2,
+      "ms": 1,
       "mode": "deterministic"
     },
     {
@@ -488,7 +488,7 @@
       "locationTotal": 5,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 2,
+      "ms": 3,
       "mode": "deterministic"
     },
     {
@@ -531,7 +531,7 @@
       "locationTotal": 5,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 3,
+      "ms": 5,
       "mode": "deterministic"
     },
     {
@@ -552,7 +552,7 @@
       "locationTotal": 4,
       "citationExpected": 1,
       "citationStatusOk": 0,
-      "ms": 2,
+      "ms": 3,
       "mode": "deterministic"
     },
     {
@@ -571,7 +571,7 @@
       "locationTotal": 0,
       "citationExpected": 0,
       "citationStatusOk": 0,
-      "ms": 1,
+      "ms": 2,
       "mode": "deterministic"
     },
     {
@@ -590,7 +590,7 @@
       "locationTotal": 0,
       "citationExpected": 0,
       "citationStatusOk": 0,
-      "ms": 1,
+      "ms": 2,
       "mode": "deterministic"
     },
     {
@@ -609,7 +609,7 @@
       "locationTotal": 0,
       "citationExpected": 0,
       "citationStatusOk": 0,
-      "ms": 1,
+      "ms": 2,
       "mode": "deterministic"
     },
     {
@@ -628,7 +628,7 @@
       "locationTotal": 0,
       "citationExpected": 0,
       "citationStatusOk": 0,
-      "ms": 1,
+      "ms": 2,
       "mode": "deterministic"
     },
     {
@@ -693,7 +693,7 @@
       "locationTotal": 0,
       "citationExpected": 0,
       "citationStatusOk": 0,
-      "ms": 2,
+      "ms": 3,
       "mode": "deterministic"
     },
     {
@@ -747,7 +747,7 @@
       "locationTotal": 0,
       "citationExpected": 0,
       "citationStatusOk": 0,
-      "ms": 1,
+      "ms": 2,
       "mode": "deterministic"
     },
     {

@@ -11,3 +11,5 @@
 
 ## M004 done: Doc Studio, PDF/DOCX export, PDF ops, Legal Diff, reports, CHRONOS calendar/ICS, cloud provider selection, Vercel prep.
 ## Next (M005): Supabase persistence + RLS validation, progressive AI results, Storage upload path, OCR on Vercel check, visual certification vs reference images, deployment (needs authorization).
+
+## M006 backlog: user persistence in Supabase, direct-to-Storage upload, two-user RLS run, apply 0005, cloud AI certification, nonce CSP, Vercel Preview (authorisation), visual certification with docs/reference/*.webp.

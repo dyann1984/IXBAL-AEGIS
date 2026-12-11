@@ -16,8 +16,9 @@ export class IngestError extends Error {
 }
 
 export function maxUploadBytes(env: Record<string, string | undefined> = process.env): number {
-  const mb = Number(env.AEGIS_MAX_UPLOAD_MB ?? "10");
-  return Math.min(Math.max(Number.isFinite(mb) ? mb : 10, 0.001), 50) * 1024 * 1024;
+  // Vercel serverless request bodies are capped at ~4.5 MB: default to 4 MB there (direct-to-Storage upload is not implemented).
+  const mb = Number(env.AEGIS_MAX_UPLOAD_MB ?? (env.VERCEL ? "4" : "10"));
+  return Math.min(Math.max(Number.isFinite(mb) ? mb : (env.VERCEL ? 4 : 10), 0.001), env.VERCEL ? 4 : 50) * 1024 * 1024;
 }
 
 export const sha256 = (b: Buffer | Uint8Array) => createHash("sha256").update(b).digest("hex");

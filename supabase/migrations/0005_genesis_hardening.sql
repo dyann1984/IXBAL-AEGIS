@@ -1,4 +1,4 @@
--- IXBAL AEGIS — 0002 hardening (apply AFTER 0001). Additive, non-destructive.
+-- IXBAL AEGIS — 0005 hardening (renumbered from the infra branch's 0002; apply AFTER 0001-0004). Additive, non-destructive.
 -- Findings addressed: missing explicit grants, TRUNCATE/etc. default grants, cross-owner FK injection,
 -- executable SECURITY DEFINER functions, unrestricted bucket, unindexed FKs / RLS owner columns.
 
@@ -10,13 +10,26 @@ grant select, insert, update, delete on
   public.conversations, public.messages
   to authenticated;
 grant select on public.audit_events, public.security_events to authenticated;
+-- Re-apply the grants from 0002_demo_jury / 0003 that the blanket REVOKE above removes (merge fix, M005):
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.demo_review_state to authenticated;
+grant select on public.ai_usage to authenticated;
+grant select on public.profiles to authenticated;
+revoke insert, delete on public.profiles from authenticated;
+revoke update on public.profiles from authenticated;
+grant update (display_name, lang) on public.profiles to authenticated; -- is_demo can never be changed by a user
 grant all on all tables in schema public to service_role;
 
 -- 2) SECURITY DEFINER functions must not be callable through /rest/v1/rpc.
 --    handle_new_user() is invoked only by the auth.users trigger; rls_auto_enable() only by event trigger ensure_rls.
 --    Both return trigger/event_trigger, so direct calls are impossible anyway; revoking is safe.
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
-revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+revoke execute on function public.profiles_guard() from public, anon, authenticated;
+do $$ begin
+  if exists (select 1 from pg_proc where proname='rls_auto_enable' and pronamespace='public'::regnamespace) then
+    execute 'revoke execute on function public.rls_auto_enable() from public, anon, authenticated';
+  end if;
+end $$;
 
 -- 3) Cross-owner integrity: a child row may only reference a parent with the SAME owner_id
 --    (FK checks bypass RLS, so without this a user could attach rows to / collide with another user's records).
