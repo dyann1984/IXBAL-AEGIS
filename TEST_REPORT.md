@@ -13,3 +13,13 @@ MISSION 001 results (earlier): 6 unit tests passed; build passed.
 - tsc clean, eslint clean, vitest 89 passed / 2 skipped.
 - Not done: uploads for the demo (disabled by design); Supabase persistence for normal users is still NOT implemented; leaked-password protection is a dashboard setting (not enabled).
 
+## MISSION 003 (2026-12-11, observed)
+- tsc clean; eslint 0 problems; `npm run build` pass (20 routes); `npm audit` 0 vulnerabilities.
+- vitest: 92 passed / 3 skipped (live/opt-in) - includes tests/evidence.test.ts (SSRF, HELIOS statuses, provider failures/malformed/timeout/cancel/budget/consent, AI invented locations dropped, AI Red Team CONFLICT, fallback honesty, injection wrapper, CHRONOS, BALAM context, X-RAY annex, chatbot grounding), scanned/mixed-PDF OCR + cancellation tests, benchmark generator tests.
+- playwright: 7 original + 3 new passed; opt-in LIVE test (real Ollama + real Camara de Diputados) passed in 8.9 min: reference to art. 9999 CCF -> "Inexistente confirmada" (last article 3074, source hash recorded), art. 2398 -> "Existe y respaldada", mode badge LOCAL PRIVADO.
+- Production check `node scripts/check-prod-routes.mjs`: 15/15 private routes blocked with AEGIS_DEV_BYPASS_AUTH=true.
+- Live official-source test (AEGIS_LIVE=1): registry 248 laws, CCF 370 pages indexed.
+- Ollama probe (eval/model-probe.json): qwen3:4b-instruct-2507 4 valid issues/125 s; qwen2.5:3b 3 issues (2 invented locations dropped); qwen2.5:1.5b 0 issues.
+- Benchmark A (deterministic, corpus v2, 36 docs / 122 keys, observed): P 0.971, R 0.828, F1 0.894, FP 3, FN 21 (dev F1 0.893, held-out eval F1 0.895). Misses: 12 term-date-mismatch (phrase "plazo sera de" not recognised: engine limitation) and 9 CCF-9999 citations (offline KIN cannot verify known laws; HELIOS can). Corpus v1 (names with repeated surnames) gave 12 extra repeated-word FPs: generator artifact, fixed and disclosed (eval/results/A-deterministic-corpus-v1.json kept).
+- Benchmark B/C: a 3-document run exceeded ~17 min with no output and was cancelled (only that process). A reduced C run (1 doc, 150 s inference timeout, 1 audit) is in eval/results/*partial*.json if it finished. No claim of B/C superiority is made.
+- NOT run: Claude/Gemini adapters against real APIs (no keys); Supabase RLS validation (no service-role credentials; script ready, exits BLOCKED); visual comparison with reference images (never delivered); Vercel deployment.

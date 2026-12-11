@@ -7,3 +7,10 @@ Next priority: MISSION 003 — (1) KIN official-source lookup (SSRF-safe allowli
 Blockers: no Supabase/AI credentials; hackathon rules and reference images unavailable to the agent.
 Windows gotcha: PowerShell 5.1 Get-Content/Set-Content corrupt UTF-8 accents — use [IO.File] with UTF8 or the editor tools.
 P7 (2026-12-11): jury demo = src/demo/*, src/store/index.ts facade, migrations 0001-0004 applied to the connected Supabase project. Demo creds in src/lib/demo.ts (intentionally public). Run E2E: npx playwright test -c playwright.demo.config.ts. .env.local now holds Supabase URL/anon key and AEGIS_DEV_BYPASS_AUTH=false (set true again only for the local-upload flow).
+
+## MISSION 003 handoff (checkpoint c0f0827, tag checkpoint/mission-003-wip)
+Done: providers (Ollama verified live; Claude/Gemini coded, unverified), HELIOS + KIN with real official evidence, AI review + AI audit (Red Team) with fallback, CHRONOS graph (delivery-before-execution fixed), scanned/mixed PDF OCR with progress, chatbot IXBAL (grounded, local-only, abstains), benchmark generator + A results, prod-route check, Supabase validation script (BLOCKED without credentials).
+Env knobs: AEGIS_OLLAMA_MODEL, AEGIS_AI_TIMEOUT_MS (per inference, default 420000), AEGIS_AI_AUDIT_MAX (default 4), AEGIS_MAX_OCR_PAGES (10), AEGIS_DEBUG_AI=1.
+Ollama never blocks CORE: deterministic agents run first/in parallel; a model timeout/failure yields deterministic findings plus an explicit fallback notice (mode shown as DETERMINISTA).
+Coordination: a parallel session owns src/demo, src/store/index.ts, demo auth (jury). It already wired /api/chat to consumeAiQuota. Do not edit those; re-read before editing shared files.
+Next (time attack): Doc Studio (Word->PDF, PDF edit, export), Vercel deploy prep (Supabase persistence for normal users is NOT implemented; analyze route returns 503 without local mode), visual audit vs reference images (user must provide them), run `scripts/validate-supabase.mjs` with a TEST project, reduce AI latency (smaller prompts / GPU), nonce CSP.
