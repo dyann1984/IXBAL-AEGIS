@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-11T18:44:04.191Z",
+  "at": "2026-12-11T18:51:04.496Z",
   "project": "vdncrwgggsygchlrbevy.supabase.co",
   "keyKind": "publishable (no service role used)",
   "executedGroups": [
@@ -8,6 +8,13 @@
   ],
   "notExecuted": [
     "two-user isolation (set TEST_USER_A_* and TEST_USER_B_* for two pre-created confirmed test users)"
+  ],
+  "migrations": [
+    {
+      "name": "0006_user_analyses (table user_analyses)",
+      "applied": false,
+      "detail": "PGRST205"
+    }
   ],
   "total": 27,
   "failed": 0,

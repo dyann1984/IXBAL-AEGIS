@@ -5,7 +5,7 @@ import { officialSources } from "@/helios/engine";
 import { guard, json } from "@/lib/api";
 import { safeLog } from "@/lib/redact";
 import { AI_MODES, selectProvider, type AiMode } from "@/providers/manager";
-import { findDuplicate, localModeEnabled, saveAnalysis } from "@/store/local";
+import { canPersist, findDuplicateFor, saveAnalysisFor } from "@/store";
 
 export const runtime = "nodejs";
 export const maxDuration = 1200;
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   const user = await guard(req, { bucket: "analyze", max: 10, windowMs: 60_000, mutating: true });
   if (user instanceof Response) return user;
   if (user.isDemo) return json({ error: "La cuenta de demostración no admite cargar documentos propios (solo casos sintéticos). Demo accounts cannot upload documents.", code: "DEMO_NO_UPLOAD" }, 403);
-  if (!localModeEnabled()) return json({ error: "El almacenamiento privado de Supabase aún no está implementado. Use el modo local de desarrollo." }, 503);
+  if (!canPersist(user)) return json({ error: "El almacenamiento privado no está disponible para esta sesión." }, 503);
 
   const max = maxUploadBytes();
   if (Number(req.headers.get("content-length") ?? 0) > max + 64 * 1024) return json({ error: "El archivo excede el límite permitido." }, 413);
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     if (e instanceof IngestError) return json({ error: e.message, code: e.code }, e.code === "TOO_LARGE" ? 413 : 422);
     return json({ error: "No se pudo leer el archivo." }, 400);
   }
-  const dup = await findDuplicate(user.id, v.sha256);
+  const dup = await findDuplicateFor(user, v.sha256);
   if (dup) return json({ id: dup.id, duplicate: true });
 
   const enc = new TextEncoder();
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
         const analysis = await analyzeDocument(doc, { name: v.safeName, mime: v.mime, sha256: v.sha256, sizeBytes: buf.length },
           { signal: req.signal, selection, sources: mode === "deterministic" ? undefined : officialSources(req.signal) });
         send({ t: "stage", stage: "save" });
-        await saveAnalysis(user.id, analysis, buf);
+        await saveAnalysisFor(user, analysis, buf);
         safeLog("analysis.completed", { id: analysis.id, mime: v.mime, bytes: buf.length, findings: analysis.findings.length, ms: analysis.totalMs, mode: analysis.mode });
         send({ t: "done", id: analysis.id });
       } catch (e) {

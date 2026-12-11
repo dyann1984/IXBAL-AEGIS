@@ -1,0 +1,2 @@
+# DEPLOYMENT REPORT
+No Vercel Preview was created: explicit authorisation was not given. `vercel.json`, `.env.example` and docs/VERCEL_READINESS.md are ready; Vercel CLI 64.2.0 is installed locally. Before deploying: apply 0005+0006, set NEXT_PUBLIC_SUPABASE_URL/ANON_KEY (public) and optional server-only AI keys, leave AEGIS_DEV_BYPASS_AUTH unset, configure Supabase Auth redirect URLs for the Preview domain, disable Vercel deployment protection for the demo (or share a bypass link) so the jury needs no Vercel account. No URL exists; none is claimed.

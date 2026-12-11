@@ -3,13 +3,13 @@ import { UploadPanel } from "@/components/UploadPanel";
 import { maxUploadBytes } from "@/core/ingest";
 import { getLang, requireUser } from "@/lib/auth";
 import { DEMO_CASES } from "@/demo/cases";
-import { localModeEnabled } from "@/store/local";
+import { canPersist } from "@/store";
 
 export default async function NewReview() {
   const user = await requireUser();
   const lang = await getLang();
   const es = lang === "es";
-  const local = localModeEnabled();
+  const local = canPersist(user);
   return (
     <div className="space-y-6">
       <h1 className="font-display text-3xl gold-text">{es ? "Nueva revisión" : "New review"}</h1>
@@ -35,7 +35,7 @@ export default async function NewReview() {
             <UploadPanel maxMb={Math.round(maxUploadBytes() / 1048576)} />
           ) : (
             <div role="alert" className="panel border-risk/50 p-5 text-sm text-risk">
-              El almacenamiento privado en Supabase aún no está implementado en esta versión. La carga solo funciona en el modo local de desarrollo (AEGIS_DEV_BYPASS_AUTH=true).
+              El almacenamiento privado no está disponible en esta sesión. Inicie sesión con una cuenta (no demo) o use el modo local de desarrollo.
             </div>
           )}
         </>

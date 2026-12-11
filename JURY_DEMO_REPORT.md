@@ -1,0 +1,4 @@
+# JURY DEMO REPORT
+Verified by automated E2E on localhost (`flow.spec.ts` demo test, `mission4/5.spec.ts`): demo opens without registration, runs the real pipeline on synthetic files, shows findings/evidence/agents, accepts a change (human approval), compares versions, exports a corrected document and report, shows Security Center. Demo accounts cannot upload or store documents (live DB checks) and have a DB-enforced quota.
+NOT verified: any public URL, cloud latency, OCR on Vercel, a clean-session run on a deployed Preview, official-reference visual match.
+Suggested 3-minute path: /demo -> open a case -> agents + findings -> evidence (HELIOS) of a wrong legal reference -> accept correction -> Doc Studio (diff, export PDF) -> /security (SHA-256, limits). Pre-computed results are not used: the analysis runs live; HELIOS lookups need internet.

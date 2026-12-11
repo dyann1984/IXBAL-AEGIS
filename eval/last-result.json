@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-11T18:42:32.944Z",
+  "at": "2026-12-11T18:53:03.714Z",
   "totals": {
     "expected": 16,
     "truePositives": 16,
@@ -32,7 +32,7 @@
       "truePositives": 9,
       "precision": 0.9,
       "recall": 1,
-      "ms": 119
+      "ms": 197
     },
     {
       "id": "compraventa",
@@ -50,7 +50,7 @@
       "truePositives": 6,
       "precision": 1,
       "recall": 1,
-      "ms": 8
+      "ms": 7
     },
     {
       "id": "limpio",
@@ -61,7 +61,7 @@
       "truePositives": 0,
       "precision": null,
       "recall": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "id": "inyeccion",

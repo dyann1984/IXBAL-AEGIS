@@ -23,6 +23,7 @@ const login = async (email, password) => { const c = fresh(); const r = await c.
 const TABLES = ["documents", "document_versions", "document_pages", "analyses", "agent_runs", "findings", "evidence", "corrections", "legal_deadlines", "conversations", "messages", "audit_events", "security_events"];
 const executed = [];
 const notExecuted = [];
+const migrations = []; // migration presence probes (observable with a normal session only)
 
 // ---- G1: anonymous ----
 {
@@ -57,6 +58,10 @@ if (demo.email && demo.password) {
     check("demo", "client cannot forge audit_events", !!ev.error, ev.error?.code);
     const se = await d.client.from("security_events").insert({ kind: "forged", severity: "info" });
     check("demo", "client cannot forge security_events", !!se.error, se.error?.code);
+    const ua = await d.client.from("user_analyses").select("id").limit(1);
+    const present = !ua.error || ua.error.code !== "PGRST205";
+    migrations.push({ name: "0006_user_analyses (table user_analyses)", applied: present, detail: ua.error?.code ?? "queryable" });
+    if (present) { const wi = await d.client.from("user_analyses").insert({ id: crypto.randomUUID(), document_name: "x", sha256: "a".repeat(64), size_bytes: 1, storage_path: `${d.id}/x`, analysis: {} }); check("demo", "demo user cannot persist user_analyses", !!wi.error, wi.error?.code); }
     executed.push("demo");
     await d.client.auth.signOut();
   }
@@ -109,9 +114,10 @@ else {
 
 mkdirSync("docs/evidence", { recursive: true });
 const failed = checks.filter((c) => !c.ok);
-const report = { at: new Date().toISOString(), project: new URL(url).host, keyKind: "publishable (no service role used)", executedGroups: executed, notExecuted, total: checks.length, failed: failed.length, checks };
+const report = { at: new Date().toISOString(), project: new URL(url).host, keyKind: "publishable (no service role used)", executedGroups: executed, notExecuted, migrations, total: checks.length, failed: failed.length, checks };
 writeFileSync("docs/evidence/supabase-validation.json", JSON.stringify(report, null, 2));
 console.table(checks.map((c) => ({ group: c.group, check: c.name.slice(0, 80), ok: c.ok })));
+console.log("migration probes:", JSON.stringify(migrations));
 console.log(`executed: ${executed.join(", ") || "none"} | NOT executed: ${notExecuted.join("; ") || "none"}`);
 console.log(failed.length ? `FAIL: ${failed.length} of ${checks.length} check(s) failed` : `PASS: ${checks.length} executed checks passed`);
 process.exit(failed.length ? 1 : 0);

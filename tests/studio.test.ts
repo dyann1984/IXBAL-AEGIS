@@ -218,3 +218,48 @@ describe("editor XSS sanitiser", () => {
     expect(sanitizeHtml("&lt;img src=x onerror=alert(1)&gt;")).not.toContain("<img");
   });
 });
+
+describe("M006 upload hardening + cloud persistence", () => {
+  it("accepts a normal DOCX but rejects zip bombs, huge entry counts and truncated zips", async () => {
+    const { validateUpload, inspectZip, IngestError } = await import("@/core/ingest");
+    const { blocksToDocx } = await import("@/studio/export");
+    const { textToBlocks } = await import("@/studio/blocks");
+    const ok = Buffer.from(await (await blocksToDocx(textToBlocks("Hola\n\nMundo"), { title: "t" })).bytes);
+    expect(validateUpload(ok, "a.docx", "").mime).toContain("wordprocessingml");
+    // Synthetic bomb: a valid DOCX whose central directory claims 2 GB for a 1 KB entry (nothing is decompressed).
+    const bomb = Buffer.from(ok);
+    const cd = bomb.lastIndexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]));
+    bomb.writeUInt32LE(2_000_000_000, cd + 24);
+    expect(() => inspectZip(bomb)).toThrow(IngestError);
+    const many = Buffer.from(ok); const e = many.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06])); many.writeUInt16LE(60000, e + 10);
+    expect(() => inspectZip(many)).toThrow(/demasiados/);
+    const trunc = ok.subarray(0, ok.length - 40);
+    expect(() => validateUpload(trunc, "a.docx", "")).toThrow();
+  });
+
+  it("cloud store: writes original once, compensates on row failure, never leaks other owners, rejects bad ids", async () => {
+    const c = await import("@/store/cloud");
+    const files = new Map<string, Buffer>(); const rows: Record<string, unknown>[] = [];
+    let failInsert = false;
+    const sb = {
+      storage: { from: () => ({
+        upload: async (p: string, b: Buffer, o: { upsert: boolean }) => (files.has(p) && !o.upsert ? { error: { m: "exists" } } : (files.set(p, b), { error: null })),
+        remove: async (ps: string[]) => { ps.forEach((p) => files.delete(p)); return { error: null }; },
+        list: async () => ({ data: [] }),
+      }) },
+      from: () => ({ insert: async (r: Record<string, unknown>) => (failInsert ? { error: { m: "x" } } : (rows.push(r), { error: null })) }),
+    } as unknown as import("@/store/cloud").Sb;
+    const a = { id: "11111111-1111-4111-8111-111111111111", documentName: "x.txt", sha256: "a".repeat(64) } as never;
+    const owner = "22222222-2222-4222-8222-222222222222";
+    failInsert = true;
+    await expect(c.saveAnalysisCloud(sb, owner, a, Buffer.from("abc"))).rejects.toThrow();
+    expect(files.size).toBe(0); // compensation: no orphan object
+    failInsert = false;
+    await c.saveAnalysisCloud(sb, owner, a, Buffer.from("abc"));
+    expect([...files.keys()]).toEqual([`${owner}/${(a as { id: string }).id}/original.bin`]);
+    await expect(c.saveAnalysisCloud(sb, owner, a, Buffer.from("zzz"))).rejects.toThrow(); // original is immutable (no upsert)
+    expect(files.get(`${owner}/${(a as { id: string }).id}/original.bin`)!.toString()).toBe("abc");
+    await expect(c.saveAnalysisCloud(sb, "../evil", a, Buffer.from("x"))).rejects.toThrow();
+    expect(await c.loadAnalysisCloud(sb, "not-a-uuid")).toBeNull();
+  });
+});

@@ -51,6 +51,30 @@ export function sniffMime(b: Buffer): AllowedMime | null {
   }
 }
 
+/** Zip-bomb guard: reads ONLY the central directory (nothing is decompressed) and bounds entry count, declared total size and per-entry ratio. */
+export const ZIP_LIMITS = { entries: 500, totalBytes: 50 * 1024 * 1024, ratio: 100, ratioFloor: 1024 * 1024 };
+export function inspectZip(b: Buffer, lim = ZIP_LIMITS): void {
+  const bad = (m: string) => new IngestError("CORRUPT", m);
+  const min = Math.max(0, b.length - 22 - 65535);
+  let eocd = -1;
+  for (let i = b.length - 22; i >= min; i--) if (b.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw bad("El archivo DOCX está dañado (estructura ZIP incompleta).");
+  const count = b.readUInt16LE(eocd + 10);
+  let off = b.readUInt32LE(eocd + 16);
+  if (count > lim.entries) throw bad("El DOCX contiene demasiados elementos internos.");
+  let total = 0;
+  for (let n = 0; n < count; n++) {
+    if (off + 46 > b.length || b.readUInt32LE(off) !== 0x02014b50) throw bad("El archivo DOCX está dañado (directorio ZIP inválido).");
+    const comp = b.readUInt32LE(off + 20), raw = b.readUInt32LE(off + 24);
+    const nameLen = b.readUInt16LE(off + 28), extraLen = b.readUInt16LE(off + 30), cmtLen = b.readUInt16LE(off + 32);
+    if (raw === 0xffffffff || comp === 0xffffffff) throw bad("DOCX con tamaños ZIP64 no admitido.");
+    total += raw;
+    if (total > lim.totalBytes) throw bad("El contenido descomprimido del DOCX excede el límite seguro.");
+    if (raw > lim.ratioFloor && raw / Math.max(comp, 1) > lim.ratio) throw bad("El DOCX tiene una razón de compresión sospechosa (posible bomba de compresión).");
+    off += 46 + nameLen + extraLen + cmtLen;
+  }
+}
+
 export function validateUpload(
   buf: Buffer,
   fileName: string,
@@ -61,6 +85,7 @@ export function validateUpload(
   if (buf.length > maxBytes) throw new IngestError("TOO_LARGE", `El archivo excede el límite de ${(maxBytes / 1048576).toFixed(0)} MB.`);
   const mime = sniffMime(buf);
   if (!mime) throw new IngestError("SIGNATURE", "El contenido no corresponde a un formato permitido (PDF, DOCX, TXT, JPG, PNG).");
+  if (mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") inspectZip(buf);
   const ext = fileName.split(".").pop()?.toLowerCase() ?? "";
   if (!(ALLOWED[mime] as readonly string[]).includes(ext))
     throw new IngestError("EXT", "La extensión del archivo no coincide con su contenido.");

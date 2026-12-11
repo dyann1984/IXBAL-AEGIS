@@ -12,3 +12,12 @@
 - [ ] Official visual references (`docs/reference/*.webp` absent) -> visual certification
 - [ ] Nonce-based CSP
 Verdict: GO FOR PUBLIC DEMO (local/isolated demo; publication pending Preview authorisation). NO-GO FOR GENERAL PRODUCTION.
+
+## M006 update
+- [x] cloud persistence implemented + unit tests (not live-verified)
+- [x] DOCX zip-bomb guard
+- [ ] apply 0005, 0006 on live DB (needs owner OK)
+- [ ] two-user run
+- [ ] Preview + cloud E2E
+- [ ] premium UI merge
+- [ ] cloud AI call

@@ -2,8 +2,7 @@ import { applyCorrections } from "@/core/corrections";
 import { buildReport } from "@/core/report";
 import { sha256 } from "@/core/ingest";
 import { guard, json } from "@/lib/api";
-import { deleteAnalysis, isValidId } from "@/store/local";
-import { loadAnalysisFor, loadStateFor, saveCorrectedFor, saveStateFor } from "@/store";
+import { deleteAnalysisFor, isValidId, loadAnalysisFor, loadStateFor, saveCorrectedFor, saveStateFor } from "@/store";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -51,6 +50,6 @@ export async function DELETE(req: Request, ctx: Ctx) {
   // The demo base data can never be deleted or modified permanently.
   if (user.isDemo) return json({ error: "Los datos base de la demo están protegidos y no se pueden eliminar.", code: "DEMO_PROTECTED" }, 403);
   if (!(await loadAnalysisFor(user, id))) return json({ error: "No encontrado." }, 404);
-  await deleteAnalysis(user.id, id);
+  await deleteAnalysisFor(user, id);
   return json({ ok: true });
 }

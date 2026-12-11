@@ -22,3 +22,6 @@ Next: persistence for normal users, progressive AI results, visual audit when re
 
 ## MISSION 005 handoff (branch release/ixbal-aegis-v1)
 Integrated infra branch; migration 0005 pending on live DB; two-user validation needs test users (env TEST_USER_A_*/B_*); cloud AI needs keys; user persistence + direct upload not built. Design worktree (agent/antigravity/premium-ui) has uncommitted UI changes - merge only after inspection.
+
+## MISSION 006 handoff
+Cloud persistence code + migration 0006 written; live DB has neither 0005 nor 0006 (verified read-only). Next: apply 0005 then 0006 (owner decision), create two confirmed test users and run validate-supabase with TEST_USER_*, then a Vercel Preview (needs authorisation). Design worktree has uncommitted work of another session; not merged.
