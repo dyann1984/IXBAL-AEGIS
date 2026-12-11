@@ -1,0 +1,178 @@
+{
+  "at": "2026-12-11T18:36:57.637Z",
+  "project": "vdncrwgggsygchlrbevy.supabase.co",
+  "keyKind": "publishable (no service role used)",
+  "executedGroups": [
+    "anon",
+    "demo"
+  ],
+  "notExecuted": [
+    "two-user isolation (set TEST_USER_A_* and TEST_USER_B_* for two pre-created confirmed test users)"
+  ],
+  "total": 27,
+  "failed": 0,
+  "checks": [
+    {
+      "group": "anon",
+      "name": "anon cannot read documents",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot read document_versions",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot read document_pages",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot read analyses",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot read agent_runs",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot read findings",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot read evidence",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot read corrections",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot read legal_deadlines",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot read conversations",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot read messages",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot read audit_events",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot read security_events",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot insert documents",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot list private bucket",
+      "ok": true,
+      "detail": "empty"
+    },
+    {
+      "group": "anon",
+      "name": "anon cannot call consume_ai_quota",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "anon",
+      "name": "SECURITY DEFINER trigger function is not callable via RPC",
+      "ok": true,
+      "detail": "PGRST202"
+    },
+    {
+      "group": "demo",
+      "name": "demo user cannot persist documents (restrictive policy)",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "demo",
+      "name": "demo user cannot upload to storage",
+      "ok": true,
+      "detail": "new row violates row-level security policy"
+    },
+    {
+      "group": "demo",
+      "name": "demo user cannot change is_demo",
+      "ok": true,
+      "detail": "permission denied for table profiles"
+    },
+    {
+      "group": "demo",
+      "name": "demo user cannot delete own profile",
+      "ok": true,
+      "detail": "permission denied for table profiles"
+    },
+    {
+      "group": "demo",
+      "name": "demo sees no private rows in documents",
+      "ok": true,
+      "detail": "0 rows"
+    },
+    {
+      "group": "demo",
+      "name": "demo sees no private rows in analyses",
+      "ok": true,
+      "detail": "0 rows"
+    },
+    {
+      "group": "demo",
+      "name": "demo sees no private rows in findings",
+      "ok": true,
+      "detail": "0 rows"
+    },
+    {
+      "group": "demo",
+      "name": "demo sees no private rows in messages",
+      "ok": true,
+      "detail": "0 rows"
+    },
+    {
+      "group": "demo",
+      "name": "client cannot forge audit_events",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "demo",
+      "name": "client cannot forge security_events",
+      "ok": true,
+      "detail": "42501"
+    }
+  ]
+}
