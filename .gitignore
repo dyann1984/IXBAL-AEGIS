@@ -49,3 +49,6 @@ playwright-report/
 .aegis-cache/
 test-results-demo/
 .next-demo/
+
+.vercel
+.env*

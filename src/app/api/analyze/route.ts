@@ -8,7 +8,7 @@ import { AI_MODES, selectProvider, type AiMode } from "@/providers/manager";
 import { canPersist, findDuplicateFor, saveAnalysisFor } from "@/store";
 
 export const runtime = "nodejs";
-export const maxDuration = 1200;
+export const maxDuration = 300; // Vercel Hobby limit; local dev/self-hosted runs are not bound by it
 
 /** Streams NDJSON: {t:"stage",...} progress events that mirror REAL pipeline steps, then {t:"done",id} or {t:"error"}. */
 export async function POST(req: Request) {
@@ -40,6 +40,9 @@ export async function POST(req: Request) {
     if (e instanceof IngestError) return json({ error: e.message, code: e.code }, e.code === "TOO_LARGE" ? 413 : 422);
     return json({ error: "No se pudo leer el archivo." }, 400);
   }
+  // OCR (tesseract + native canvas) did not complete on the Vercel runtime in testing (170 s, no result): do not hang, say so.
+  const ocrAvailable = !process.env.VERCEL;
+  if (!ocrAvailable && (v.mime === "image/png" || v.mime === "image/jpeg")) return json({ error: "El OCR de imágenes no está disponible en este despliegue en la nube (no se verificó su funcionamiento). Use un PDF/DOCX/TXT con texto, o el modo local.", code: "OCR_UNAVAILABLE" }, 422);
   const dup = await findDuplicateFor(user, v.sha256);
   if (dup) return json({ id: dup.id, duplicate: true });
 
@@ -50,6 +53,7 @@ export async function POST(req: Request) {
       try {
         send({ t: "stage", stage: "validated", sha256: v.sha256 });
         const doc = await extractDocument(buf, v.mime, undefined, {
+          ocr: ocrAvailable,
           signal: req.signal,
           onProgress: (p) => send({ t: "stage", stage: p.stage, page: p.page, of: p.of }),
         });

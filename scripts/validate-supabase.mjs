@@ -79,7 +79,7 @@ else {
     const ver = await A.client.from("document_versions").insert({ document_id: docId, owner_id: A.id, version: 1, kind: "original", storage_path: `${A.id}/${docId}/original.bin`, sha256: "a".repeat(64), size_bytes: 3 }).select().single();
     check("two-user", "A can insert own version", !ver.error, ver.error?.code);
     const obj = `${A.id}/${docId}/original.bin`;
-    const up = await A.client.storage.from("documents").upload(obj, new Blob(["abc"]), { contentType: "text/plain", upsert: false });
+    const up = await A.client.storage.from("documents").upload(obj, new Blob(["abc"], { type: "text/plain" }), { contentType: "text/plain", upsert: false });
     check("two-user", "A can upload to own private folder", !up.error, up.error?.message?.slice(0, 60)); cleanup.push(() => A.client.storage.from("documents").remove([obj]));
     check("two-user", "A can read own document", (await A.client.from("documents").select("id").eq("id", docId)).data?.length === 1);
     // B vs A

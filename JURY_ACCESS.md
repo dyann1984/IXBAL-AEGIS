@@ -1,5 +1,6 @@
 # JURY ACCESS
-- Entry: the **/demo** option on the login screen opens an isolated demo session without registration (verified by E2E "demo mode works without registration": real pipeline, accept a change, export a report).
-- The demo uses synthetic documents only, cannot upload or store documents (database policies verified live), has a database-enforced daily AI quota, and shows its limits on screen.
-- No administrative account or secret is needed or provided. The shared demo credentials live in the public source (`src/lib/demo.ts`) by design and give access to nothing private.
-- Not yet deployed: the jury URL will exist only after an authorised Vercel Preview. Until then run `npm run dev` (local mode) - see README.
+1. Open **https://ixbal-aegis-pwlbc8amd-dyann1984s-projects.vercel.app** (no Vercel account needed).
+2. Fastest path (no login): open `/demo` -> live analysis of a synthetic contract (nothing precomputed).
+3. Full workstation: on `/login` press the demo-access button (shared demo account: read-only base cases, no uploads, DB-enforced AI quota, data is fictitious). The demo e-mail/password are published in the open-source file src/lib/demo.ts by design; the account can store nothing private.
+4. Suggested 3-minute route: /demo -> wrong legal reference (art. 9999) + official-source evidence -> accept the agreement correction -> Doc Studio -> export corrected PDF -> CHRONOS -> chatbot -> /security.
+Limits to state honestly: deterministic analysis (no generative model online), image OCR not available online, 4 MB upload limit, nothing here is legal advice.

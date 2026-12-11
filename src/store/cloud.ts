@@ -18,7 +18,7 @@ export class CloudStoreError extends Error {}
 export async function saveAnalysisCloud(sb: Sb, owner: string, a: Analysis, original: Buffer) {
   if (!UUID.test(a.id) || !UUID.test(owner)) throw new CloudStoreError("Identificador inválido.");
   const path = `${owner}/${a.id}/original.bin`; // server-built: never from user input
-  const up = await sb.storage.from(BUCKET).upload(path, original, { contentType: "application/octet-stream", upsert: false });
+  const up = await sb.storage.from(BUCKET).upload(path, original, { contentType: a.mime, upsert: false });
   if (up.error) throw new CloudStoreError("No se pudo guardar el documento original.");
   const ins = await sb.from("user_analyses").insert({ id: a.id, owner_id: owner, document_name: a.documentName.slice(0, 200), sha256: a.sha256, size_bytes: original.length, storage_path: path, analysis: a, state: EMPTY() });
   if (ins.error) {

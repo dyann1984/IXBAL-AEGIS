@@ -17,3 +17,6 @@ New routes /api/studio/import, /api/studio/improve, /api/chronos/ics are behind 
 
 ## Addendum M005
 Editor HTML sanitised (allowlist). Security Center shows real data only. Supabase anon+demo isolation validated live (27 checks). Two-user isolation NOT validated. See SECURITY_AUDIT_REPORT.md.
+
+## Addendum M007
+Two-user isolation verified on the real project (52 checks + cloud E2E); migrations 0005/0006 applied; zip-bomb guard; OCR disabled on Vercel; SSO protection off for the public demo only. See FINAL_GO_NO_GO.md for remaining blockers.

@@ -4,6 +4,7 @@ import { CornerOrnament } from "./PyramidScene";
 import { LangSwitch } from "./LangSwitch";
 import { FloatingAssistant } from "./FloatingAssistant";
 import { NavLinks } from "./NavLinks";
+import { LogoutButton } from "./LogoutButton";
 import { t, type Lang } from "@/lib/i18n";
 
 export function AppShell({
@@ -19,6 +20,7 @@ export function AppShell({
         <div className="space-y-3 border-t border-gold/20 pt-3 text-xs text-silver/70">
           <LangSwitch lang={lang} label={t(lang, "language")} />
           <p className="truncate">{email}</p>
+          {!localMode && <LogoutButton label={lang === "es" ? "Cerrar sesión" : "Sign out"} />}
         </div>
       </aside>
       <div className="relative flex-1 overflow-hidden">

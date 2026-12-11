@@ -1,0 +1,11 @@
+.env*
+!.env.example
+.aegis-local
+.aegis-cache
+.next
+.next-demo
+test-results
+test-results-cloud
+playwright-report
+eval/results
+node_modules

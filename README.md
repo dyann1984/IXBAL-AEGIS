@@ -16,3 +16,6 @@ IXBAL AEGIS does not replace a legal professional and does not guarantee judicia
 
 ## Release candidate v1.0.0-rc.1
 See MISSION_005_FINAL_REPORT.md, SECURITY_AUDIT_REPORT.md, CLOUD_VALIDATION_REPORT.md, RELEASE_CHECKLIST.md, JURY_ACCESS.md. Verdict: GO FOR PUBLIC DEMO / NO-GO FOR GENERAL PRODUCTION.
+
+## Public demo (Preview)
+URL: https://ixbal-aegis-pwlbc8amd-dyann1984s-projects.vercel.app - see JURY_ACCESS.md. Verdicts: PUBLIC DEMO GO / GENERAL PRODUCTION NO-GO / HACKATHON SUBMISSION NO-GO (pending). Reports: MISSION_007_FINAL_REPORT.md, FINAL_GO_NO_GO.md, DEPLOYMENT_REPORT.md.
