@@ -25,3 +25,6 @@ Integrated infra branch; migration 0005 pending on live DB; two-user validation 
 
 ## MISSION 006 handoff
 Cloud persistence code + migration 0006 written; live DB has neither 0005 nor 0006 (verified read-only). Next: apply 0005 then 0006 (owner decision), create two confirmed test users and run validate-supabase with TEST_USER_*, then a Vercel Preview (needs authorisation). Design worktree has uncommitted work of another session; not merged.
+
+## MISSION 007 handoff
+Migrations 0005+0006 applied to ixbal-aegis; two synthetic users (credentials in .env.local, git-ignored); cloud persistence verified live; Preview https://ixbal-aegis-pwlbc8amd-dyann1984s-projects.vercel.app; SSO protection off. Next: sign-up flow + Supabase Auth URLs, shared rate limit, normalised persistence/audit writer, OCR for cloud, cloud AI key, merge Antigravity design when its merge is finished, verify hackathon rules, add git remote.

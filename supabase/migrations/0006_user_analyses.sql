@@ -3,7 +3,7 @@
 -- under "<owner_uuid>/<analysis_id>/original.bin". Accessed ONLY with the caller's own session (RLS); no service role.
 create table public.user_analyses (
   id uuid primary key,
-  owner_id uuid not null default (select auth.uid()) references auth.users(id) on delete cascade,
+  owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   document_name text not null check (char_length(document_name) between 1 and 200),
   sha256 char(64) not null check (sha256 ~ '^[0-9a-f]{64}$'),
   size_bytes bigint not null check (size_bytes > 0 and size_bytes <= 26214400),

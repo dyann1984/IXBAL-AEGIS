@@ -3,6 +3,7 @@ import { Logo } from "./Logo";
 import { CornerOrnament } from "./PyramidScene";
 import { LangSwitch } from "./LangSwitch";
 import { FloatingAssistant } from "./FloatingAssistant";
+import { LogoutButton } from "./LogoutButton";
 import { NavLinks } from "./NavLinks";
 import { t, type Lang } from "@/lib/i18n";
 
@@ -19,6 +20,7 @@ export function AppShell({
   isDemo?: boolean;
   children: React.ReactNode;
 }) {
+  const es = lang === "es";
   return (
     <div className="relative flex min-h-screen bg-obsidian">
       {/* Desktop Obsidian Sidebar (chatbot is NOT placed here) */}
@@ -43,11 +45,12 @@ export function AppShell({
           {email && (
             <div className="rounded-lg border border-gold/15 bg-obsidian/60 px-2.5 py-2">
               <p className="text-[10px] uppercase tracking-wider text-muted">
-                {lang === "es" ? "Sesión activa" : "Active session"}
+                {es ? "Sesión activa" : "Active session"}
               </p>
               <p className="truncate font-mono text-[11px] text-ivory">{email}</p>
             </div>
           )}
+          <LogoutButton label={es ? "Cerrar sesión" : "Sign out"} />
         </div>
       </aside>
 
@@ -73,7 +76,7 @@ export function AppShell({
             className="border-b border-jade/25 bg-jade/10 px-4 py-1.5 text-center text-xs text-jade"
             data-testid="demo-banner"
           >
-            {lang === "es"
+            {es
               ? "CUENTA DE DEMOSTRACIÓN · datos 100 % ficticios · solo lectura de los casos base · funciones de IA con límite diario"
               : "DEMO ACCOUNT · 100% fictitious data · base cases are read-only · AI features have a daily limit"}
           </p>

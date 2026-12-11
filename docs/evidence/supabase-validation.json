@@ -1,22 +1,21 @@
 {
-  "at": "2026-12-11T18:51:04.496Z",
+  "at": "2026-12-11T19:03:22.168Z",
   "project": "vdncrwgggsygchlrbevy.supabase.co",
   "keyKind": "publishable (no service role used)",
   "executedGroups": [
     "anon",
-    "demo"
+    "demo",
+    "two-user"
   ],
-  "notExecuted": [
-    "two-user isolation (set TEST_USER_A_* and TEST_USER_B_* for two pre-created confirmed test users)"
-  ],
+  "notExecuted": [],
   "migrations": [
     {
       "name": "0006_user_analyses (table user_analyses)",
-      "applied": false,
-      "detail": "PGRST205"
+      "applied": true,
+      "detail": "queryable"
     }
   ],
-  "total": 27,
+  "total": 52,
   "failed": 0,
   "checks": [
     {
@@ -131,7 +130,7 @@
       "group": "demo",
       "name": "demo user cannot upload to storage",
       "ok": true,
-      "detail": "new row violates row-level security policy"
+      "detail": "mime type application/octet-stream is not supported"
     },
     {
       "group": "demo",
@@ -180,6 +179,156 @@
       "name": "client cannot forge security_events",
       "ok": true,
       "detail": "42501"
+    },
+    {
+      "group": "demo",
+      "name": "demo user cannot persist user_analyses",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "two-user",
+      "name": "A can insert own document",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "A can insert own version",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "A can upload to own private folder",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "A can read own document",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "B cannot read A's document",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "B cannot read A's versions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "B cannot update A's document",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "B cannot delete A's document",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "B cannot insert a row owned by A",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "group": "two-user",
+      "name": "B cannot attach a version to A's document (cross-owner FK; requires hardening migration)",
+      "ok": true,
+      "detail": "23503"
+    },
+    {
+      "group": "two-user",
+      "name": "B cannot download A's object",
+      "ok": true,
+      "detail": "Object not found"
+    },
+    {
+      "group": "two-user",
+      "name": "B cannot sign a URL for A's object",
+      "ok": true,
+      "detail": "Object not found"
+    },
+    {
+      "group": "two-user",
+      "name": "B cannot list A's folder",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "B cannot delete A's object",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "B cannot upload into A's folder",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "A can create a short-lived signed URL for own object",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "signed URL serves the object bytes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "A can create a conversation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "B cannot read A's conversation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "B cannot read A's messages",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "B cannot inject a message into A's conversation (cross-owner FK)",
+      "ok": true,
+      "detail": "23503"
+    },
+    {
+      "group": "two-user",
+      "name": "user cannot set own is_demo",
+      "ok": true,
+      "detail": "permission denied for table profiles"
+    },
+    {
+      "group": "two-user",
+      "name": "user cannot forge audit events",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "two-user",
+      "name": "AI quota is decided in the database (returns remaining >= 0)",
+      "ok": true,
+      "detail": "198"
     }
   ]
 }

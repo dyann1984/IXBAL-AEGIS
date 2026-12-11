@@ -21,3 +21,15 @@ Verdict: GO FOR PUBLIC DEMO (local/isolated demo; publication pending Preview au
 - [ ] Preview + cloud E2E
 - [ ] premium UI merge
 - [ ] cloud AI call
+
+## M007
+- [x] 0005+0006 applied and verified
+- [x] two-user isolation (52 checks)
+- [x] real persistence flow
+- [x] Preview deployed + jury journey on URL
+- [ ] sign-up flow / Auth URLs
+- [ ] shared rate limit
+- [ ] OCR in cloud
+- [ ] cloud AI key
+- [ ] design merge
+- [ ] hackathon rules / repo URL
