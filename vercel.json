@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "functions": {
+    "src/app/api/analyze/route.ts": { "maxDuration": 300 },
+    "src/app/api/chat/route.ts": { "maxDuration": 120 },
+    "src/app/api/studio/improve/route.ts": { "maxDuration": 120 },
+    "src/app/api/studio/import/route.ts": { "maxDuration": 60 }
+  }
+}

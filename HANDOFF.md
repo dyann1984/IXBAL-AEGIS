@@ -14,3 +14,8 @@ Env knobs: AEGIS_OLLAMA_MODEL, AEGIS_AI_TIMEOUT_MS (per inference, default 42000
 Ollama never blocks CORE: deterministic agents run first/in parallel; a model timeout/failure yields deterministic findings plus an explicit fallback notice (mode shown as DETERMINISTA).
 Coordination: a parallel session owns src/demo, src/store/index.ts, demo auth (jury). It already wired /api/chat to consumeAiQuota. Do not edit those; re-read before editing shared files.
 Next (time attack): Doc Studio (Word->PDF, PDF edit, export), Vercel deploy prep (Supabase persistence for normal users is NOT implemented; analyze route returns 503 without local mode), visual audit vs reference images (user must provide them), run `scripts/validate-supabase.mjs` with a TEST project, reduce AI latency (smaller prompts / GPU), nonce CSP.
+
+## MISSION 004 handoff (branch feat/mission-004-doc-studio)
+Doc Studio (/studio), PDF/DOCX export, PDF ops, Legal Diff, report PDF/DOCX, CHRONOS calendar + ICS, cloud-aware provider selection, vercel.json + docs/VERCEL_READINESS.md. Libraries are pure and browser-safe under src/studio/. Read MISSION_004_FINAL_REPORT.md for blockers.
+Supabase: infra session owns it (worktree L:\IXBAL AEGIS-infra, branch agent/claude/supabase-infra). Merge its migrations only after review; then wire analyze/save to Supabase and run scripts/validate-supabase.mjs on a TEST project.
+Next: persistence for normal users, progressive AI results, visual audit when reference images are provided, Vercel deployment (needs user authorization).

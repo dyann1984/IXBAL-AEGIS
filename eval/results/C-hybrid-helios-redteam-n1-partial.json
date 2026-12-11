@@ -1,0 +1,45 @@
+{
+  "at": "2026-12-11T18:17:53.918Z",
+  "aggregate": {
+    "docs": 1,
+    "keys": 5,
+    "tp": 5,
+    "fn": 0,
+    "fp": 0,
+    "fpLenient": 0,
+    "precision": 1,
+    "recall": 1,
+    "f1": 1,
+    "precisionLenient": 1,
+    "falsePositivesOnCleanOrAmbiguous": 0,
+    "verifiedFalsePositives": 0,
+    "locationAccuracy": 1,
+    "citationStatusAccuracy": 1,
+    "citationKeys": 1,
+    "medianMs": 150308,
+    "maxMs": 150308,
+    "fellBackToDeterministic": 1
+  },
+  "rows": [
+    {
+      "id": "g01-arrendamiento-defective",
+      "category": "defective",
+      "split": "eval",
+      "expected": 5,
+      "tp": 5,
+      "fn": 0,
+      "fp": 0,
+      "fpLenient": 0,
+      "missed": [],
+      "extra": [],
+      "verifiedFalsePositives": 0,
+      "locationOk": 5,
+      "locationTotal": 5,
+      "citationExpected": 1,
+      "citationStatusOk": 1,
+      "ms": 150308,
+      "mode": "deterministic",
+      "aiError": "El modelo qwen3:4b-instruct-2507-q4_K_M falló (timeout: Tiempo de espera agotado); se conservan los hallazgos deterministas."
+    }
+  ]
+}

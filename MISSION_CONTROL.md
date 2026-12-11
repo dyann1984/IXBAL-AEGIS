@@ -10,3 +10,5 @@
 Open item: hackathon rules (dates/reuse) not provided to the agent; team must confirm.
 
 Update (M003): 003 EVIDENCE SHIELD - implemented on branch feat/mission-003-evidence-shield; see MISSION_003_FINAL_REPORT.md for the verdict (partial GO for 004, NO-GO production).
+
+Update (M004): 004 DOC STUDIO done on branch feat/mission-004-doc-studio (GO for 005 / NO-GO production).

@@ -11,3 +11,6 @@ New and tested (unit tests in tests/evidence.test.ts, production check in script
 - Production build: with AEGIS_DEV_BYPASS_AUTH=true set, all 9 private pages redirect to /login and all 6 private API routes return 401 (15/15, `node scripts/check-prod-routes.mjs`).
 NOT validated / known gaps: Supabase RLS for normal-user data (no service-role credentials available; `scripts/validate-supabase.mjs` is ready but was not run); Claude and Gemini adapters were not exercised against the real APIs; DOF (dof.gob.mx) fails TLS trust on this machine and is intentionally excluded (no certificate bypass); nonce-based CSP; malware scanning; shared rate limiter (in-memory); semantic (non-lexical) claim-evidence matching; local-store encryption at rest.
 Verdict: NO-GO for production while persistent per-user isolation (RLS for uploads) is unvalidated.
+
+## Addendum M004
+New routes /api/studio/import, /api/studio/improve, /api/chronos/ics are behind guard() and in the production route check (19/19 blocked with bypass env). Exports run in the browser (no server disk). Visual signature is labelled not an advanced electronic signature. Cloud runtime never contacts Ollama. Supabase RLS for uploads still NOT validated; no service-role key was used or exposed.

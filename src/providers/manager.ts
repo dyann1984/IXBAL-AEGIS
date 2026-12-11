@@ -17,7 +17,25 @@ export type ProviderSelection = {
   reason?: string;
 };
 
+/** local = developer machine (Ollama possible); cloud = Vercel/serverless (no local daemon, no writable disk). */
+export type RuntimeEnv = "local" | "cloud";
+export const runtimeEnv = (): RuntimeEnv => (process.env.VERCEL || process.env.AEGIS_RUNTIME === "cloud" ? "cloud" : "local");
+
 export async function selectProvider(mode: AiMode, opts: { externalConsent?: boolean; signal?: AbortSignal } = {}): Promise<ProviderSelection> {
+  if (runtimeEnv() === "cloud") {
+    // The cloud runtime cannot reach an Ollama installed on a developer machine. Only an authorised external provider may be used.
+    if (mode === "hybrid" && opts.externalConsent) {
+      const budget = newBudget();
+      const claude = claudeProvider({ apiKey: process.env.ANTHROPIC_API_KEY, consent: true, budget });
+      const ch = await claude.health();
+      if (ch.available) return { mode, provider: claude, health: ch };
+      const gem = geminiProvider({ apiKey: process.env.GEMINI_API_KEY, consent: true, budget });
+      const gh = await gem.health();
+      if (gh.available) return { mode, provider: gem, health: gh };
+      return { mode, provider: null, health: gh, reason: "Entorno cloud: no hay claves de Claude/Gemini autorizadas. Se usa el modo determinista (no se simula IA)." };
+    }
+    return { mode, provider: null, health: null, reason: mode === "deterministic" ? "Modo determinista: no se usa ningún modelo generativo." : "Entorno cloud: Ollama local no está disponible y no hay autorización para un proveedor externo. Se usa el modo determinista." };
+  }
   if (mode === "deterministic") return { mode, provider: null, health: null, reason: "Modo determinista: no se usa ningún modelo generativo." };
   const budget = newBudget();
   try {

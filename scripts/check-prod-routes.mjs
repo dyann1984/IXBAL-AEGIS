@@ -5,9 +5,9 @@ import { spawn } from "node:child_process";
 const PORT = 3301;
 const base = `http://127.0.0.1:${PORT}`;
 const ID = "00000000-0000-4000-8000-000000000000";
-const pages = ["/dashboard", "/documents", "/agents", "/chronos", "/studio", "/security", "/settings", "/review/new", `/review/${ID}`];
+const pages = ["/dashboard", "/documents", "/agents", "/chronos", "/studio", "/security", "/settings", "/review/new", `/review/${ID}`, `/studio?id=${ID}`];
 const apis = [
-  ["POST", "/api/analyze"], ["POST", "/api/chat"], ["GET", "/api/providers"], ["GET", `/api/review/${ID}`],
+  ["POST", "/api/analyze"], ["POST", "/api/chat"], ["POST", "/api/studio/import"], ["POST", "/api/studio/improve"], ["GET", "/api/chronos/ics"], ["GET", "/api/providers"], ["GET", `/api/review/${ID}`],
   ["POST", `/api/review/${ID}/decision`], ["POST", "/api/demo/reset"],
 ];
 

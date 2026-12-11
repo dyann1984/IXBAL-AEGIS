@@ -8,3 +8,6 @@
 4. DOCX/PDF export of corrected version; scanned-PDF OCR (render pages).
 5. Missing rules found by eval (delivery-before-execution); grow corpus; nonce-based CSP; shared rate limiter.
 6. Visual audit against the reference images.
+
+## M004 done: Doc Studio, PDF/DOCX export, PDF ops, Legal Diff, reports, CHRONOS calendar/ICS, cloud provider selection, Vercel prep.
+## Next (M005): Supabase persistence + RLS validation, progressive AI results, Storage upload path, OCR on Vercel check, visual certification vs reference images, deployment (needs authorization).

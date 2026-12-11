@@ -1,15 +1,24 @@
-import { PlannedPage } from "@/components/PlannedPage";
-import { getLang } from "@/lib/auth";
+import { StudioView } from "@/components/StudioView";
+import { getLang, requireUser } from "@/lib/auth";
+import { isValidId, listAnalysesFor, loadAnalysisFor, loadStateFor } from "@/store";
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  const user = await requireUser();
   const lang = await getLang();
-  const es = lang === "es";
+  const { id } = await searchParams;
+  const list = (await listAnalysesFor(user)).map((a) => ({ id: a.id, name: a.documentName }));
+  let current = null;
+  if (id && isValidId(id)) {
+    const a = await loadAnalysisFor(user, id); // owner-scoped: foreign ids resolve to null
+    if (a) { const s = await loadStateFor(user, id); current = { analysis: a, decisions: s.decisions, versions: s.versions.map((v) => ({ n: v.n, label: v.label, sha256: v.sha256 })) }; }
+  }
   return (
-    <PlannedPage
-      lang={lang}
-      title={es ? "Doc Studio" : "Doc Studio"}
-      mission="MISSION 004"
-      description={es ? "Edición, conversión, comparación y exportación documental." : "Editing, conversion, comparison and document export."}
-    />
+    <div className="space-y-3">
+      <h1 className="font-display text-3xl gold-text">Doc Studio</h1>
+      <p className="max-w-3xl text-sm text-silver">{lang === "es"
+        ? "Estación de trabajo documental: edite, convierta, compare y exporte. Cada cambio sustantivo requiere su aprobación y el original conserva su SHA-256."
+        : "Document workstation: edit, convert, compare and export. Every substantive change needs your approval and the original keeps its SHA-256."}</p>
+      <StudioView analyses={list} current={current} readOnlyDemo={user.isDemo} />
+    </div>
   );
 }
