@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
   // Lets a second dev server (e.g. the jury E2E) run beside another one without sharing .next.
   ...(process.env.AEGIS_DIST_DIR ? { distDir: process.env.AEGIS_DIST_DIR } : {}),
   poweredByHeader: false,
+  // pdfjs-dist must load its worker from node_modules on the server; bundling it breaks ("Setting up fake worker failed").
+  serverExternalPackages: ["pdfjs-dist"],
   turbopack: {
     rules: {
       "*.css": {

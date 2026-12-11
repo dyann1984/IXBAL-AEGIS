@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { AGENT_META, AgentAvatar, type AgentKey } from "@/components/AgentAvatar";
 import { requireUser } from "@/lib/auth";
@@ -52,7 +53,7 @@ export default async function Agents() {
           const avg = done.length ? Math.round(done.reduce((s, r) => s + r.durationMs, 0) / done.length) : null;
           const active = mine.length > 0;
           return (
-            <article key={key} className="stone relative overflow-hidden p-4 text-sm" data-testid={`agent-${key === "xray" ? "xray" : key === "ixbal" ? "ixbal-core" : key}`} style={{ boxShadow: `0 0 0 1px ${m.hue}33, 0 10px 40px -20px ${m.hue}88` }}>
+            <Link key={key} href={`/agents/${key}`} aria-label={`Abrir espacio de trabajo de ${m.name}`} className="stone relative block overflow-hidden p-4 text-sm transition hover:border-turquoise/70 hover:shadow-[0_0_30px_-8px_#00d9d0]" data-testid={`agent-${key === "xray" ? "xray" : key === "ixbal" ? "ixbal-core" : key}`} style={{ boxShadow: `0 0 0 1px ${m.hue}33, 0 10px 40px -20px ${m.hue}88` }}>
               <div className="flex items-center gap-3">
                 <AgentAvatar agent={key} size={68} />
                 <div className="min-w-0">
@@ -69,7 +70,7 @@ export default async function Agents() {
                 <dt>Errores observados</dt><dd>{errors.length}</dd>
                 <dt>Actividad reciente</dt><dd>{last ? new Date(last).toLocaleString("es-MX") : "—"}</dd>
               </dl>
-            </article>
+            <p className="mt-3 text-right text-xs text-turquoise">Abrir espacio de trabajo →</p></Link>
           );
         })}
       </div>

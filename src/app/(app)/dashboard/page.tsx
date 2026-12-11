@@ -49,7 +49,7 @@ export default async function Dashboard() {
 
   return (
     <div className="space-y-8">
-      <ProtectionCenter scanHref="/review/new" storage={storage} />
+      <ProtectionCenter scanHref="/review/new" storage={storage} mode={user && !user.isDemo && storage !== "none" ? "persist" : "transient"} />
 
       <section aria-label={es ? "Actividad documental" : "Document activity"} className="grid gap-4 md:grid-cols-[1fr_2fr]" data-testid="recent">
         <div className="stone p-5">
@@ -79,7 +79,7 @@ export default async function Dashboard() {
         <div className="mb-3 flex items-end justify-between"><h2 className="font-display text-xl text-gold-lum">{es ? "Agentes especializados" : "Specialised agents"}</h2><Link href="/agents" className="text-xs text-turquoise hover:underline">{es ? "Centro de mando →" : "Command centre →"}</Link></div>
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-9">
           {AGENTS.map(({ key, ids }) => { const n = runs.filter((r) => ids.includes(r.agent)).length; return (
-            <li key={key}><Link href="/agents" className="stone flex flex-col items-center gap-1 p-3 text-center transition hover:border-turquoise/70" data-testid={`dash-agent-${key}`}>
+            <li key={key}><Link href={`/agents/${key}`} className="stone flex flex-col items-center gap-1 p-3 text-center transition hover:border-turquoise/70" data-testid={`dash-agent-${key}`}>
               <AgentAvatar agent={key} size={56} />
               <span className="font-display text-xs" style={{ color: AGENT_META[key].hue }}>{AGENT_META[key].name}</span>
               <span className="text-[10px] text-silver/60">{n ? `${n} ${es ? "ejec." : "runs"}` : es ? "sin ejecuciones" : "no runs"}</span>

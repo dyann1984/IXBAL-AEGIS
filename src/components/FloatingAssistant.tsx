@@ -14,7 +14,11 @@ const SUGGEST = {
 /** IXBAL assistant: grounded in the open analysis (IXBAL CORE findings + HELIOS retrieval). Local model only; history lives in sessionStorage. */
 export function FloatingAssistant({ lang: initial }: { lang: "es" | "en" }) {
   const path = usePathname();
-  const analysisId = /^\/review\/([0-9a-f-]{36})$/.exec(path)?.[1] ?? null;
+  const [qid, setQid] = useState<string | null>(null);
+  useEffect(() => { const q = new URLSearchParams(window.location.search).get("id"); setQid(q && /^[0-9a-f-]{36}$/.test(q) ? q : null); }, [path]);
+  const analysisId = /^\/review\/([0-9a-f-]{36})$/.exec(path)?.[1] ?? qid;
+  const [prov, setProv] = useState<{ ollama?: { available: boolean }; claude?: { available: boolean }; gemini?: { available: boolean } } | null>(null);
+  const noModel = !!prov && !prov.ollama?.available && !prov.claude?.available && !prov.gemini?.available;
   const [lang, setLang] = useState<"es" | "en">(initial);
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -24,6 +28,7 @@ export function FloatingAssistant({ lang: initial }: { lang: "es" | "en" }) {
   const end = useRef<HTMLDivElement>(null);
   const key = `ixbal-chat-${analysisId}`;
   const es = lang === "es";
+  useEffect(() => { if (open && !prov) fetch("/api/providers", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then(setProv).catch(() => setProv(null)); }, [open, prov]);
 
   useEffect(() => { const s = analysisId ? sessionStorage.getItem(key) : null; setMsgs(s ? JSON.parse(s) : []); }, [analysisId, key]);
   useEffect(() => { if (analysisId) sessionStorage.setItem(key, JSON.stringify(msgs)); end.current?.scrollIntoView(); }, [msgs, analysisId, key]);
@@ -61,8 +66,9 @@ export function FloatingAssistant({ lang: initial }: { lang: "es" | "en" }) {
             <select value={lang} onChange={(e) => setLang(e.target.value as "es" | "en")} aria-label="Idioma" className="rounded bg-obsidian px-1"><option value="es">ES</option><option value="en">EN</option></select>
             <label className="flex items-center gap-1"><input type="checkbox" checked={useModel} onChange={(e) => setUseModel(e.target.checked)} />{es ? "Usar modelo local" : "Use local model"}</label>
           </div>
+          {noModel && <p role="status" className="border-b border-gold/20 bg-gold/10 px-4 py-2 text-[11px] text-gold-lum" data-testid="chat-no-model">{es ? "Sin modelo generativo conectado: falta ANTHROPIC_API_KEY o GEMINI_API_KEY (o un Ollama local). Respondo solo con los hallazgos y evidencias del análisis (modo determinista); no simulo IA." : "No generative model connected: ANTHROPIC_API_KEY or GEMINI_API_KEY (or a local Ollama) is missing. I answer only from the analysis findings and evidence (deterministic); no simulated AI."}</p>}
           <div className="flex-1 space-y-3 overflow-auto bg-[radial-gradient(circle_at_50%_0%,rgba(0,217,208,.08),transparent_60%)] p-4 text-sm" data-testid="chat-log">
-            {!analysisId && <p className="text-silver">{es ? "Abre un análisis (Mis documentos) para preguntarme sobre sus hallazgos y evidencias. Solo respondo con base en documentos que tú autorizaste." : "Open an analysis to ask about its findings and evidence. I only answer from documents you authorised."}</p>}
+            {!analysisId && <p className="text-silver">{es ? "Abre un análisis (Mis documentos o un agente con documento seleccionado) para preguntarme sobre sus hallazgos y evidencias. Solo respondo con base en documentos que tú autorizaste." : "Open an analysis to ask about its findings and evidence. I only answer from documents you authorised."}</p>}
             {analysisId && msgs.length === 0 && <div className="space-y-1">{SUGGEST[lang].map((s) => <button key={s} onClick={() => send(s)} className="block w-full rounded border border-gold/30 px-2 py-1 text-left text-xs text-silver hover:bg-white/5">{s}</button>)}</div>}
             {msgs.map((m, i) => (
               <div key={i} className={m.role === "user" ? "ml-8 rounded-lg bg-gold/15 p-2" : "mr-4 rounded-lg border border-turquoise/30 p-2"} data-testid={m.role === "assistant" ? "assistant-msg" : undefined}>

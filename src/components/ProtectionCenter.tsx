@@ -3,11 +3,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { ScanLine, ShieldCheck, Camera, FileUp } from "lucide-react";
 import { AegisShield } from "./AegisShield";
+import { ScannerPanel } from "./ScannerPanel";
 
 type Check = { label: string; ok: boolean; detail: string };
 
 /** Hero of the dashboard. "Activar protección" runs REAL readiness checks (providers endpoint, session, storage); it fakes nothing. */
-export function ProtectionCenter({ scanHref, storage }: { scanHref: string; storage: string }) {
+export function ProtectionCenter({ scanHref, storage, mode = "transient" }: { scanHref: string; storage: string; mode?: "persist" | "transient" }) {
+  const [flow, setFlow] = useState(false);
   const [checks, setChecks] = useState<Check[] | null>(null);
   const [busy, setBusy] = useState(false);
   async function activate() {
@@ -23,7 +25,8 @@ export function ProtectionCenter({ scanHref, storage }: { scanHref: string; stor
     out.push({ label: "Almacenamiento privado", ok: storage !== "none", detail: storage === "cloud" ? "Supabase (RLS por propietario)" : storage === "local" ? "disco local (desarrollo)" : "no disponible en esta sesión" });
     out.push({ label: "OCR en el navegador", ok: typeof Worker !== "undefined" && typeof WebAssembly !== "undefined", detail: typeof Worker !== "undefined" ? "Tesseract.js disponible" : "no compatible" });
     out.push({ label: "Cámara", ok: typeof navigator.mediaDevices?.getUserMedia === "function", detail: typeof navigator.mediaDevices?.getUserMedia === "function" ? "disponible (requiere permiso)" : "no disponible: use carga de archivo" });
-    setChecks(out); setBusy(false);
+    setChecks(out); setBusy(false); setFlow(true);
+    setTimeout(() => document.getElementById("flujo-aegis")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
   }
   const allOk = !!checks && checks.every((c) => c.ok);
   const state = !checks ? "idle" : allOk ? "ok" : "warn";
@@ -56,6 +59,13 @@ export function ProtectionCenter({ scanHref, storage }: { scanHref: string; stor
           </ul>
         )}
       </div>
+      {flow && (
+        <div id="flujo-aegis" className="mt-6 scroll-mt-4 border-t border-gold/20 pt-4" data-testid="aegis-flow">
+          <h2 className="mb-1 font-display text-lg text-gold-lum">Flujo AEGIS: captura → extracción → análisis → agentes → evidencias → correcciones → exportación</h2>
+          <p className="mb-3 text-xs text-silver/70">Seleccione, arrastre o fotografíe su documento (PDF, DOCX, TXT, JPG, PNG). {mode === "persist" ? "El resultado se guarda en su cuenta privada." : "Sesión temporal: nada se guarda en el servidor."}</p>
+          <ScannerPanel mode={mode} />
+        </div>
+      )}
     </section>
   );
 }

@@ -54,7 +54,8 @@ async function fromPdf(buf: Buffer, ocrArg: OcrFn | OcrEngine | undefined, o: Ex
   let doc;
   try {
     doc = await pdfjs.getDocument({ data: new Uint8Array(buf), useSystemFonts: false, disableFontFace: true, verbosity: 0 }).promise;
-  } catch {
+  } catch (e) {
+    console.error("[extract] pdfjs getDocument failed:", e);
     throw new IngestError("CORRUPT", "El PDF está dañado o protegido y no pudo leerse.");
   }
   const warnings: string[] = [];

@@ -4,12 +4,14 @@ import { useRouter } from "next/navigation";
 import { Camera, FileUp, RotateCw, ScanLine, Trash2, X, FileDown, Contrast } from "lucide-react";
 import { DEFAULT_EDIT, LIMITS, canvasToBlob, imagesToPdf, loadBitmap, renderEdited, type PageEdit } from "@/scan/image";
 import { ocrImages } from "@/scan/ocr";
+import { pdfToImages } from "@/scan/pdfimages";
+import { PdfViewer } from "./PdfViewer";
 import { ScanRing, type Step } from "./ScanRing";
 import { ReviewView } from "./ReviewView";
 import type { Analysis } from "@/core/types";
 
 type Page = { id: number; src: ImageBitmap; edit: PageEdit; thumb: string };
-type Props = { mode: "persist" | "transient" };
+type Props = { mode: "persist" | "transient"; after?: (id: string) => string };
 
 const STEPS = [
   { id: "capture", label: "Capturar documento" },
@@ -21,7 +23,7 @@ const STEPS = [
 
 const sha256Hex = async (s: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).map((b) => b.toString(16).padStart(2, "0")).join("");
 
-export function ScannerPanel({ mode }: Props) {
+export function ScannerPanel({ mode, after }: Props) {
   const router = useRouter();
   const [pages, setPages] = useState<Page[]>([]);
   const [sel, setSel] = useState<number | null>(null);
@@ -33,6 +35,9 @@ export function ScannerPanel({ mode }: Props) {
   const [text, setText] = useState("");
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [docBytes, setDocBytes] = useState<Uint8Array | null>(null);
+  const [drag, setDrag] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const abort = useRef<AbortController | null>(null);
@@ -67,15 +72,28 @@ export function ScannerPanel({ mode }: Props) {
     const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext("2d")!.drawImage(v, 0, 0);
     await addBlob(await canvasToBlob(c, 0.92));
   }
-  async function onFiles(files: FileList | null) {
+  const MAX_FILE = 4 * 1024 * 1024;
+  async function onFiles(files: FileList | File[] | null) {
     if (!files) return;
+    const errors: string[] = [];
     for (const f of Array.from(files)) {
-      if (f.type.startsWith("image/")) await addBlob(f);
-      else if (f.type === "text/plain" || f.name.endsWith(".txt")) { if (f.size > 200_000) { setMsg("El texto supera 200 KB."); continue; } setText(await f.text()); setStep("capture", "done", "texto cargado"); setMsg("Texto cargado: pulse «Analizar»."); }
-      else setMsg("Aquí se aceptan imágenes y .txt. Para PDF/DOCX use «Nueva revisión» (carga de archivo).");
+      const n = f.name.toLowerCase();
+      if (f.type.startsWith("image/") || /\.(jpe?g|png)$/.test(n)) {
+        if (!/^image\/(jpeg|png)$/.test(f.type) && !/\.(jpe?g|png)$/.test(n)) { errors.push(`«${f.name}»: solo se admiten imágenes JPG y PNG (recibido ${f.type || "desconocido"}).`); continue; }
+        await addBlob(f);
+      } else if (f.type === "text/plain" || n.endsWith(".txt")) {
+        if (f.size > 200_000) { errors.push(`«${f.name}»: el texto supera 200 KB.`); continue; }
+        setText(await f.text()); setDocFile(null); setDocBytes(null); setStep("capture", "done", "texto cargado");
+      } else if (f.type === "application/pdf" || n.endsWith(".pdf") || n.endsWith(".docx")) {
+        if (f.size > MAX_FILE) { errors.push(`«${f.name}»: ${(f.size / 1048576).toFixed(1)} MB; el límite del servicio es 4 MB.`); continue; }
+        if (f.size === 0) { errors.push(`«${f.name}»: el archivo está vacío.`); continue; }
+        setDocFile(f); setText(""); setAnalysis(null);
+        setDocBytes(n.endsWith(".pdf") || f.type === "application/pdf" ? new Uint8Array(await f.arrayBuffer()) : null);
+        setStep("capture", "done", f.name);
+      } else errors.push(`«${f.name}»: formato no admitido (${f.type || "sin tipo"}). Formatos válidos: PDF, DOCX, TXT, JPG, JPEG y PNG.`);
     }
-  }
-  const cur = pages.find((p) => p.id === sel) ?? null;
+    setMsg(errors.length ? errors.join(" ") : docFile || files.length ? "Documento listo: pulse «Escanear documento» para analizarlo." : null);
+  }  const cur = pages.find((p) => p.id === sel) ?? null;
   const patch = (id: number, f: (e: PageEdit) => PageEdit) => setPages((all) => all.map((p) => { if (p.id !== id) return p; const edit = f(p.edit); return { ...p, edit, thumb: thumbOf(p.src, edit) }; }));
   const remove = (id: number) => { setPages((all) => all.filter((p) => p.id !== id)); setSel((s) => (s === id ? null : s)); };
 
@@ -91,9 +109,34 @@ export function ScannerPanel({ mode }: Props) {
     const ac = new AbortController(); abort.current = ac;
     try {
       let t = text;
-      if (pages.length) {
-        setStep("capture", "done", `${pages.length} página(s)`); setStep("ocr", "running");
-        const r = await ocrImages(await buildImages(), { signal: ac.signal, onProgress: (p) => setPct(Math.round(((p.page - 1) / p.of) * 100 + p.pct / p.of)) });
+      let ocrSource: Blob[] | null = pages.length ? await buildImages() : null;
+      if (docFile) {
+        setStep("capture", "done", docFile.name); setStep("integrity", "running");
+        const fd = new FormData(); fd.set("file", docFile);
+        if (mode === "transient") {
+          const r = await fetch("/api/scan/file", { method: "POST", body: fd, signal: ac.signal });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok) { setStep("integrity", "done", "SHA-256 calculado"); setStep("ocr", "skipped", "texto digital"); setStep("agents", "done", "motor determinista"); setStep("result", "done", "no se guardó nada en el servidor"); setAnalysis(j.analysis as Analysis); return; }
+          if (j.code !== "NO_TEXT") throw new Error(j.error ?? `El servidor respondió ${r.status}.`);
+        } else {
+          fd.set("mode", "deterministic");
+          const r = await fetch("/api/analyze", { method: "POST", body: fd, signal: ac.signal });
+          if (!r.ok || !r.body) throw new Error((await r.json().catch(() => ({}))).error ?? `El servidor respondió ${r.status}.`);
+          if (r.headers.get("content-type")?.includes("application/json")) { const j = await r.json(); router.push(after ? after(j.id) : `/review/${j.id}`); return; }
+          const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = ""; let id = ""; let code = ""; let em = "";
+          for (;;) { const { done, value } = await reader.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i; while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line.trim()) continue; const ev = JSON.parse(line); if (ev.t === "stage") setStep("integrity", "done", String(ev.stage)); if (ev.t === "error") { code = ev.code ?? ""; em = ev.error; } if (ev.t === "done") id = ev.id; } }
+          if (id) { setStep("agents", "done"); setStep("result", "done", "guardado en su cuenta"); router.push(after ? after(id) : `/review/${id}`); return; }
+          if (code !== "NO_TEXT") throw new Error(em || "El análisis no devolvió resultado.");
+        }
+        // Scanned PDF (no text layer): rasterise in the browser and OCR locally.
+        if (!docBytes) throw new Error("El documento no contiene texto extraíble.");
+        setMsg("PDF escaneado (sin capa de texto): se aplica OCR en su navegador."); setStep("integrity", "done", "sin capa de texto");
+        ocrSource = await pdfToImages(docBytes);
+      }
+      if (ocrSource) {
+        if (!docFile) setStep("capture", "done", `${pages.length} página(s)`);
+        setStep("ocr", "running");
+        const r = await ocrImages(ocrSource, { signal: ac.signal, onProgress: (p) => setPct(Math.round(((p.page - 1) / p.of) * 100 + p.pct / p.of)) });
         t = r.text; setText(t);
         const conf = Math.round(r.pages.reduce((a, p) => a + p.confidence, 0) / Math.max(1, r.pages.length));
         setStep("ocr", "done", `${t.length} caracteres · confianza OCR media ${conf}%`);
@@ -113,7 +156,7 @@ export function ScannerPanel({ mode }: Props) {
         const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = ""; let id = "";
         for (;;) { const { done, value } = await reader.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i; while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (!line.trim()) continue; const ev = JSON.parse(line); if (ev.t === "error") throw new Error(ev.error); if (ev.t === "done") id = ev.id; } }
         if (!id) throw new Error("El análisis no devolvió resultado.");
-        setStep("agents", "done"); setStep("result", "done", "guardado en su cuenta"); router.push(`/review/${id}`); return;
+        setStep("agents", "done"); setStep("result", "done", "guardado en su cuenta"); router.push(after ? after(id) : `/review/${id}`); return;
       }
       setStep("agents", "done", "motor determinista"); setStep("result", "done", "no se guardó nada en el servidor");
     } catch (e) {
@@ -125,13 +168,14 @@ export function ScannerPanel({ mode }: Props) {
   return (
     <div className="space-y-4" data-testid="scanner">
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-        <div className="panel space-y-3 p-4">
+        <div className={`panel space-y-3 p-4 ${drag ? "ring-2 ring-turquoise" : ""}`} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); void onFiles(e.dataTransfer.files); }} data-testid="scan-drop">
+          <p className="rounded border border-dashed border-gold/30 p-3 text-center text-xs text-silver/70">Arrastre aquí PDF, DOCX, TXT, JPG o PNG · o use los botones · hasta {LIMITS.maxPages} fotografías por captura</p>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Origen del documento">
             <button type="button" className="btn-gold flex items-center gap-2" onClick={startCam} disabled={busy} data-testid="cam-start"><Camera size={16} aria-hidden /> Tomar fotografía</button>
             <label className="btn-ghost flex cursor-pointer items-center gap-2"><ScanLine size={16} aria-hidden /> Escanear con el dispositivo
               <input type="file" accept="image/*" capture="environment" className="sr-only" data-testid="scan-device" onChange={(e) => { void onFiles(e.target.files); e.target.value = ""; }} /></label>
-            <label className="btn-ghost flex cursor-pointer items-center gap-2"><FileUp size={16} aria-hidden /> Cargar archivo
-              <input type="file" accept="image/*,.txt,text/plain" multiple className="sr-only" data-testid="scan-file" onChange={(e) => { void onFiles(e.target.files); e.target.value = ""; }} /></label>
+            <label className="btn-ghost flex cursor-pointer items-center gap-2"><FileUp size={16} aria-hidden /> Cargar archivo (PDF, DOCX, TXT, JPG, PNG)
+              <input type="file" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,application/pdf,text/plain,image/jpeg,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple className="sr-only" data-testid="scan-file" onChange={(e) => { void onFiles(e.target.files); e.target.value = ""; }} /></label>
           </div>
           {cam === "on" && (
             <div className="relative overflow-hidden rounded-lg border border-gold/40 bg-black">
@@ -175,9 +219,10 @@ export function ScannerPanel({ mode }: Props) {
               </div>
             </div>
           )}
-          {text && !pages.length && <p className="text-xs text-silver">Texto listo ({text.length} caracteres).</p>}
+          {docFile && <div className="space-y-2" data-testid="doc-preview"><p className="text-xs text-silver">Documento: <strong>{docFile.name}</strong> · {(docFile.size / 1024).toFixed(0)} KB <button type="button" className="ml-2 text-turquoise underline" onClick={() => { setDocFile(null); setDocBytes(null); }}>quitar</button></p>{docBytes ? <PdfViewer data={docBytes} /> : <p className="text-xs text-silver/60">Vista previa no disponible para DOCX; se mostrará el texto extraído junto a los hallazgos.</p>}</div>}
+          {text && !pages.length && !docFile && <p className="text-xs text-silver">Texto listo ({text.length} caracteres).</p>}
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className="btn-gold px-6 py-3 text-base tracking-wide" onClick={run} disabled={busy || (!pages.length && !text)} data-testid="scan-run">ESCANEAR DOCUMENTO</button>
+            <button type="button" className="btn-gold px-6 py-3 text-base tracking-wide" onClick={run} disabled={busy || (!pages.length && !text && !docFile)} data-testid="scan-run">ESCANEAR DOCUMENTO</button>
             {busy && <button type="button" className="btn-ghost" onClick={() => abort.current?.abort()} data-testid="scan-cancel">Cancelar</button>}
           </div>
           {msg && <p role="status" className="rounded border border-gold/30 p-2 text-sm text-gold-lum" data-testid="scan-msg">{msg}</p>}

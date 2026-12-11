@@ -8,6 +8,7 @@ import { blocksToHtml, blocksToText, htmlToBlocks, sanitizeHtml, textToBlocks } 
 import { buildLegalDiff, compareDocs, correctedText, type Seg } from "@/studio/diff";
 import { blocksToDocx, blocksToPdf, PDF_TO_WORD_WARNING, WORD_TO_PDF_WARNING } from "@/studio/export";
 import Link from "next/link";
+import { PdfViewer } from "./PdfViewer";
 import { addNote, addVisualSignature, deletePages, highlight, mergePdfs, pageCount, reorderPages, rotatePages, splitPdf, VISUAL_SIGNATURE_LABEL } from "@/studio/pdfops";
 import { reportBlocks } from "@/studio/report";
 
@@ -242,7 +243,7 @@ export function StudioView({ analyses, current, readOnlyDemo }: Props) {
                   <button className="btn-ghost px-2 py-0.5" disabled={!sigName} onClick={() => apply((b) => addVisualSignature(b, sel, { x: 60, y: 100 }, sigName), "Firma visual insertada")} title={VISUAL_SIGNATURE_LABEL}>Firma visual</button>
                 </div>
                 <p className="text-[11px] text-gold-lum">La firma visual NO es una firma electrónica avanzada ni cualificada y no tiene validez criptográfica. Las operaciones crean una copia; usa «Deshacer operación».</p>
-                {url && <iframe title="Vista previa PDF" src={`${url}#page=${sel + 1}`} className="h-[55vh] w-full rounded border border-gold/20 bg-white" data-testid="pdf-frame" />}
+                {pdf && <PdfViewer data={pdf} page={sel + 1} testId="pdf-frame" />}
               </> : <p className="text-sm text-silver/70">Abra uno o varios PDF para verlos, unirlos, dividirlos, rotarlos, reordenarlos, anotarlos o firmarlos visualmente.</p>}
             </div>
           )}
